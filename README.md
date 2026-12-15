@@ -44,15 +44,21 @@ No base64 images remain in `index.html`.
 
 ## 2026-12 redesign (dark cinematic + 3D)
 
-- **Hero:** interactive 3D studio car (`assets/js/scene3d.js`, Three.js r170
-  local copy in `assets/js/vendor/three.module.min.js` + `RoomEnvironment.js`).
-  Drag to spin, pick a paint colour and finish (Ceramic / Graphene / Matte PPF /
-  Before wash) in the configurator. No WebGL → falls back to the hero photo.
+- **Hero:** interactive 3D luxury car (`assets/js/scene3d.js`, Three.js r170
+  local copy). Model: `assets/models/luxury-car.glb` — "Car Concept" by Unity Fan
+  / Khronos Group, CC BY 4.0, logos removed, meshopt + WebP compressed
+  (credited in the footer). Drag to spin, pick one of 8 real paint colours and a
+  treatment: Before wash (dust settles on), After wash (foam + water rinse),
+  Ceramic, Graphene (spray coat), PPF gloss and Matte PPF (film rolls on). Each
+  treatment animates across the car, nose to tail. No WebGL → hero photo.
 - **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll — word-by-word 3D
-  heading reveals, 3D tilt + glare service cards, pinned horizontal process
-  with rotating cards, auto-demo before/after slider, 3D coverflow reviews,
-  custom cursor, preloader, magnetic buttons. Everything respects
+  heading reveals, 3D tilt + glare service cards, centred process step cards,
+  photos that float and tilt toward the mouse, scroll-driven review track,
+  car-shaped cursor, floating logo letters that react to the mouse, magnetic
+  buttons. No preloader or scroll-progress bar. Everything respects
   `prefers-reduced-motion`; content is never hidden without JS.
+- **Home & Office cards** use illustrations in `assets/images/home/*.svg` —
+  replace them with real job photos (same file names, or edit `index.html`).
 - **Booking wizard** (`#booking-form`): 4 steps — service → vehicle type &
   model → date strip, time slot, studio/doorstep (+address) → name & phone →
   summary → WhatsApp. Home/office services skip the vehicle step. Every
@@ -63,7 +69,7 @@ No base64 images remain in `index.html`.
 
 | Library | Version | File |
 |---|---|---|
-| Three.js | 0.170.0 | `assets/js/vendor/three.module.min.js` (+ `RoomEnvironment.js`) |
+| Three.js | 0.170.0 | `assets/js/vendor/three.module.min.js`, `GLTFLoader.js`, `BufferGeometryUtils.js`, `meshopt_decoder.module.js` |
 | GSAP + ScrollTrigger | 3.13.0 | `assets/js/vendor/gsap.min.js`, `ScrollTrigger.min.js` |
 | Lenis | 1.3.4 | `assets/js/vendor/lenis.min.js` |
 

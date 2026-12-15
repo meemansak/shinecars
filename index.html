@@ -12,36 +12,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter+Tight:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500&display=swap" rel="stylesheet" />
 <link rel="preload" as="image" href="assets/images/hero-foam.jpg" />
-<link rel="stylesheet" href="assets/css/style.css?v=20261215a" />
+<link rel="modulepreload" href="assets/js/vendor/three.module.min.js" />
+<link rel="preload" as="fetch" href="assets/models/luxury-car.glb?v=20261215d" crossorigin />
+<link rel="stylesheet" href="assets/css/style.css?v=20261215d" />
 </head>
 <body>
 
-<!-- Preloader -->
-<div class="loader" id="loader" aria-hidden="true">
-  <div class="loader-in">
-    <div class="loader-logo">SHINE<em>CARS</em></div>
-    <div class="loader-bar"><i id="loaderBar"></i></div>
-    <div class="loader-num"><span id="loaderNum">0</span>%</div>
-  </div>
-</div>
-
 <!-- Custom cursor (hover devices only) -->
-<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true">
+  <svg class="cursor-car" viewBox="0 0 40 64"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2410c"/><stop offset=".5" stop-color="#ff7a29"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs>
+    <rect x="3" y="10" width="4" height="12" rx="2" fill="#111"/><rect x="33" y="10" width="4" height="12" rx="2" fill="#111"/><rect x="3" y="42" width="4" height="12" rx="2" fill="#111"/><rect x="33" y="42" width="4" height="12" rx="2" fill="#111"/>
+    <path d="M20 2c9 0 15 5 15 14v32c0 9-6 14-15 14S5 57 5 48V16C5 7 11 2 20 2z" fill="url(#cg)" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>
+    <path d="M9 19c3-3 19-3 22 0l-2 9H11z" fill="#0b0d12"/><path d="M11 46h18l2 6c-4 3-18 3-22 0z" fill="#0b0d12"/>
+    <rect x="9" y="3.5" width="6" height="2.4" rx="1.2" fill="#fff"/><rect x="25" y="3.5" width="6" height="2.4" rx="1.2" fill="#fff"/>
+    <rect x="9" y="58.5" width="6" height="2" rx="1" fill="#ff2d2d"/><rect x="25" y="58.5" width="6" height="2" rx="1" fill="#ff2d2d"/>
+  </svg>
+</div>
+<span class="cursor-label" id="cursorLabel" aria-hidden="true"></span>
 
-<!-- Scroll progress -->
-<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="#home" aria-label="ShineCars home">
-      <span class="l1">SHINE<em>CARS</em></span>
+      <span class="l1" id="logoWord"><i>S</i><i>H</i><i>I</i><i>N</i><i>E</i><em><i>C</i><i>A</i><i>R</i><i>S</i></em></span>
       <span class="l2">Detailing studio · since 2014</span>
     </a>
     <nav class="links" id="navLinks" aria-label="Main">
       <a href="#services">Services</a>
       <a href="#process">Process</a>
-      <a href="#shine">Results</a>
       <a href="#cafe" class="kafe-link">Kafe</a>
       <a href="#reviews">Reviews</a>
       <a href="#visit">Visit</a>
@@ -86,23 +84,28 @@
     <!-- Paint configurator for the 3D car -->
     <div class="configurator" id="configurator">
       <div class="cfg-head">
-        <span class="eyebrow">Try a finish</span>
-        <span class="cfg-hint">Drag the car to spin it</span>
+        <span class="eyebrow" id="cfgName">Obsidian Black · Ceramic</span>
+        <span class="cfg-hint">Drag to spin</span>
       </div>
       <div class="swatches" role="radiogroup" aria-label="Car paint colour">
-        <button class="sw is-on" role="radio" aria-checked="true" data-color="#0c0d10" style="--c:#0c0d10" aria-label="Obsidian black"></button>
-        <button class="sw" role="radio" aria-checked="false" data-color="#f45d12" style="--c:#f45d12" aria-label="ShineCars orange"></button>
-        <button class="sw" role="radio" aria-checked="false" data-color="#e9e7e2" style="--c:#e9e7e2" aria-label="Pearl white"></button>
-        <button class="sw" role="radio" aria-checked="false" data-color="#9c0f1a" style="--c:#9c0f1a" aria-label="Racing red"></button>
-        <button class="sw" role="radio" aria-checked="false" data-color="#12305c" style="--c:#12305c" aria-label="Midnight blue"></button>
-        <button class="sw" role="radio" aria-checked="false" data-color="#4a5057" style="--c:#4a5057" aria-label="Graphite grey"></button>
+        <button class="sw is-on" role="radio" aria-checked="true" data-color="#0b0b0d" data-name="Obsidian Black" style="--c:#0b0b0d" aria-label="Obsidian Black" title="Obsidian Black"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#8e0b12" data-name="Candy Red" style="--c:#8e0b12" aria-label="Candy Red" title="Candy Red"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#e8e6e1" data-name="Pearl White" style="--c:#e8e6e1" aria-label="Pearl White" title="Pearl White"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#7d8084" data-name="Cement Grey" style="--c:#7d8084" aria-label="Cement Grey" title="Cement Grey"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#0f2347" data-name="Midnight Blue" style="--c:#0f2347" aria-label="Midnight Blue" title="Midnight Blue"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#0f3a2a" data-name="Racing Green" style="--c:#0f3a2a" aria-label="Racing Green" title="Racing Green"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#b9bcc0" data-name="Liquid Silver" style="--c:#b9bcc0" aria-label="Liquid Silver" title="Liquid Silver"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#e2550f" data-name="Sunset Orange" style="--c:#e2550f" aria-label="Sunset Orange" title="Sunset Orange"></button>
       </div>
-      <div class="finish" role="radiogroup" aria-label="Protection finish">
-        <button class="fin is-on" data-finish="ceramic" role="radio" aria-checked="true">Ceramic gloss</button>
-        <button class="fin" data-finish="graphene" role="radio" aria-checked="false">Graphene</button>
-        <button class="fin" data-finish="matte" role="radio" aria-checked="false">Matte PPF</button>
-        <button class="fin" data-finish="dull" role="radio" aria-checked="false">Before wash</button>
+      <div class="finish" role="radiogroup" aria-label="Treatment">
+        <button class="fin" data-finish="dirty" role="radio" aria-checked="false"><i>🟤</i>Before wash</button>
+        <button class="fin" data-finish="wash" role="radio" aria-checked="false"><i>💧</i>After wash</button>
+        <button class="fin is-on" data-finish="ceramic" role="radio" aria-checked="true"><i>✦</i>Ceramic</button>
+        <button class="fin" data-finish="graphene" role="radio" aria-checked="false"><i>⬡</i>Graphene</button>
+        <button class="fin" data-finish="ppf" role="radio" aria-checked="false"><i>◧</i>PPF gloss</button>
+        <button class="fin" data-finish="matte" role="radio" aria-checked="false"><i>▣</i>Matte PPF</button>
       </div>
+      <p class="cfg-status" id="cfgStatus" aria-live="polite">Tap a treatment — watch it happen on the car.</p>
     </div>
   </div>
 
@@ -139,7 +142,7 @@
     <div class="svc-grid" data-panel="car">
       <article class="card3d" data-service="ppf">
         <div class="card3d-in">
-          <div class="card-media"><img src="assets/images/ppf-application.jpg" alt="Technician applying clear paint protection film to a white car" loading="lazy" /></div>
+          <div class="card-media ph"><img src="assets/images/ppf-application.jpg" alt="Technician applying clear paint protection film to a white car" loading="lazy" /></div>
           <div class="card-body">
             <span class="card-num">01</span>
             <h3>Paint Protection Film</h3>
@@ -152,7 +155,7 @@
       </article>
       <article class="card3d" data-service="ceramic-coating">
         <div class="card3d-in">
-          <div class="card-media"><img src="assets/images/ceramic-coating.jpg" alt="Applying ceramic coating by hand on a glossy black car bonnet" loading="lazy" /></div>
+          <div class="card-media ph"><img src="assets/images/ceramic-coating.jpg" alt="Applying ceramic coating by hand on a glossy black car bonnet" loading="lazy" /></div>
           <div class="card-body">
             <span class="card-num">02</span>
             <h3>Ceramic Coating</h3>
@@ -165,7 +168,7 @@
       </article>
       <article class="card3d" data-service="graphene-coating">
         <div class="card3d-in">
-          <div class="card-media"><img src="assets/images/polishing-gloss.jpg" alt="Polishing a deep blue car to a high-gloss finish" loading="lazy" /></div>
+          <div class="card-media ph"><img src="assets/images/polishing-gloss.jpg" alt="Polishing a deep blue car to a high-gloss finish" loading="lazy" /></div>
           <div class="card-body">
             <span class="card-num">03</span>
             <h3>Graphene Coating</h3>
@@ -178,7 +181,7 @@
       </article>
       <article class="card3d" data-service="foam-wash">
         <div class="card3d-in">
-          <div class="card-media"><img src="assets/images/foam-sedan.jpg" alt="Car drenched in thick white foam during a premium foam wash" loading="lazy" /></div>
+          <div class="card-media ph"><img src="assets/images/foam-sedan.jpg" alt="Car drenched in thick white foam during a premium foam wash" loading="lazy" /></div>
           <div class="card-body">
             <span class="card-num">04</span>
             <h3>Foam Wash &amp; Car Spa</h3>
@@ -191,7 +194,7 @@
       </article>
       <article class="card3d" data-service="interior-detailing">
         <div class="card3d-in">
-          <div class="card-media"><img src="assets/images/interior-leather.jpg" alt="Gloved hands deep-cleaning premium leather car seats" loading="lazy" /></div>
+          <div class="card-media ph"><img src="assets/images/interior-leather.jpg" alt="Gloved hands deep-cleaning premium leather car seats" loading="lazy" /></div>
           <div class="card-body">
             <span class="card-num">05</span>
             <h3>Interior Detailing</h3>
@@ -204,7 +207,7 @@
       </article>
       <article class="card3d" data-service="paint-correction">
         <div class="card3d-in">
-          <div class="card-media"><img src="assets/images/hero-foam.jpg" alt="Detailer preparing a black car for polishing" loading="lazy" /></div>
+          <div class="card-media ph"><img src="assets/images/hero-foam.jpg" alt="Detailer preparing a black car for polishing" loading="lazy" /></div>
           <div class="card-body">
             <span class="card-num">06</span>
             <h3>Polishing &amp; Correction</h3>
@@ -218,76 +221,56 @@
     </div>
 
     <div class="svc-grid svc-grid--mini" data-panel="home" hidden>
-      <article class="mini" data-service="house-deep-cleaning"><span class="mini-ic">⌂</span><h3>House Deep Cleaning</h3><p>Kitchens, bathrooms, floors, windows — every corner, top to bottom.</p><button class="card-cta" type="button" data-book="house-deep-cleaning">Book <span>→</span></button></article>
-      <article class="mini" data-service="sofa-dry-cleaning"><span class="mini-ic">◫</span><h3>Sofa Dry Cleaning</h3><p>Fabric &amp; leather sofas — stains, dust and odours lifted, fast-drying.</p><button class="card-cta" type="button" data-book="sofa-dry-cleaning">Book <span>→</span></button></article>
-      <article class="mini" data-service="furniture-dry-cleaning"><span class="mini-ic">▦</span><h3>Furniture Dry Cleaning</h3><p>Chairs, dining sets, beds and wood — refreshed gently and thoroughly.</p><button class="card-cta" type="button" data-book="furniture-dry-cleaning">Book <span>→</span></button></article>
-      <article class="mini" data-service="office-deep-cleaning"><span class="mini-ic">▤</span><h3>Office Deep Cleaning</h3><p>Desks, cabins and common areas — scheduled around your working hours.</p><button class="card-cta" type="button" data-book="office-deep-cleaning">Book <span>→</span></button></article>
-      <article class="mini" data-service="disinfection-sanitisation"><span class="mini-ic">✚</span><h3>Disinfection &amp; Sanitisation</h3><p>For homes, offices and cars — a cleaner, healthier space.</p><button class="card-cta" type="button" data-book="disinfection-sanitisation">Book <span>→</span></button></article>
-      <article class="mini" data-service="pest-control"><span class="mini-ic">◎</span><h3>Pest Control</h3><p>Treatment and prevention that keeps homes and offices pest-free.</p><button class="card-cta" type="button" data-book="pest-control">Book <span>→</span></button></article>
+      <article class="mini" data-service="house-deep-cleaning"><div class="ph mini-ph"><img src="assets/images/home/house.svg" alt="Illustration of a sparkling clean house" loading="lazy" /></div><h3>House Deep Cleaning</h3><p>Kitchens, bathrooms, floors, windows — every corner, top to bottom.</p><button class="card-cta" type="button" data-book="house-deep-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="sofa-dry-cleaning"><div class="ph mini-ph"><img src="assets/images/home/sofa.svg" alt="Illustration of a sofa being dry-cleaned" loading="lazy" /></div><h3>Sofa Dry Cleaning</h3><p>Fabric &amp; leather sofas — stains, dust and odours lifted, fast-drying.</p><button class="card-cta" type="button" data-book="sofa-dry-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="furniture-dry-cleaning"><div class="ph mini-ph"><img src="assets/images/home/furniture.svg" alt="Illustration of clean table and chair" loading="lazy" /></div><h3>Furniture Dry Cleaning</h3><p>Chairs, dining sets, beds and wood — refreshed gently and thoroughly.</p><button class="card-cta" type="button" data-book="furniture-dry-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="office-deep-cleaning"><div class="ph mini-ph"><img src="assets/images/home/office.svg" alt="Illustration of a clean office desk" loading="lazy" /></div><h3>Office Deep Cleaning</h3><p>Desks, cabins and common areas — scheduled around your working hours.</p><button class="card-cta" type="button" data-book="office-deep-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="disinfection-sanitisation"><div class="ph mini-ph"><img src="assets/images/home/sanitise.svg" alt="Illustration of a sanitiser spray bottle" loading="lazy" /></div><h3>Disinfection &amp; Sanitisation</h3><p>For homes, offices and cars — a cleaner, healthier space.</p><button class="card-cta" type="button" data-book="disinfection-sanitisation">Book <span>→</span></button></article>
+      <article class="mini" data-service="pest-control"><div class="ph mini-ph"><img src="assets/images/home/pest.svg" alt="Illustration of a pest-control shield" loading="lazy" /></div><h3>Pest Control</h3><p>Treatment and prevention that keeps homes and offices pest-free.</p><button class="card-cta" type="button" data-book="pest-control">Book <span>→</span></button></article>
     </div>
   </div>
 </section>
 
-<!-- PROCESS — pinned horizontal journey -->
-<section class="pin-wrap" id="process">
-  <div class="pin-sticky">
-    <div class="wrap pin-head">
-      <div>
-        <span class="eyebrow">02 — How it works</span>
-        <h2 class="reveal-words">The makeover, <em class="serif">step by step</em>.</h2>
-      </div>
-      <p class="pin-sub">Keep scrolling — your car travels through the studio while you relax at the Kafe.</p>
+<!-- PROCESS — centered 4-step grid -->
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">02 — How it works</span>
+      <h2 class="reveal-words">The makeover, <em class="serif">step by step</em>.</h2>
+      <p class="reveal">Drop your car, relax at the Kafe — drive out in something that looks brand new.</p>
     </div>
-    <div class="pin-track" id="pinTrack">
+    <div class="steps" id="steps">
       <article class="step">
-        <img src="assets/images/cafe-interior.jpg" alt="Warm cafe seating where customers relax during their car detail" loading="lazy" />
+        <div class="ph"><img src="assets/images/cafe-interior.jpg" alt="Warm cafe seating where customers relax during their car detail" loading="lazy" /></div>
         <div class="step-body"><span class="step-n">01</span><h3>Drop &amp; relax</h3><p>Drive into our CR Park studio. We note your car's condition together, you pick the package — then head to Kafe ShineCars for coffee and a proper meal.</p></div>
       </article>
       <article class="step">
-        <img src="assets/images/foam-sedan.jpg" alt="Foam bath stage of the ShineCars detailing process" loading="lazy" />
+        <div class="ph"><img src="assets/images/foam-sedan.jpg" alt="Foam bath stage of the ShineCars detailing process" loading="lazy" /></div>
         <div class="step-body"><span class="step-n">02</span><h3>Foam &amp; deep clean</h3><p>Thick pH-neutral foam, careful hand wash, clay decontamination and a full interior deep-clean. Every vent, stitch and alloy by hand.</p></div>
       </article>
       <article class="step">
-        <img src="assets/images/ceramic-coating.jpg" alt="Coating application during the correction and protection stage" loading="lazy" />
+        <div class="ph"><img src="assets/images/ceramic-coating.jpg" alt="Coating application during the correction and protection stage" loading="lazy" /></div>
         <div class="step-body"><span class="step-n">03</span><h3>Correct &amp; coat</h3><p>Machine polishing erases swirls. Then ceramic, graphene or PPF goes on — cured and inspected under studio lighting.</p></div>
       </article>
       <article class="step">
-        <img src="assets/images/ppf-application.jpg" alt="Final quality check on a freshly protected car" loading="lazy" />
+        <div class="ph"><img src="assets/images/ppf-application.jpg" alt="Final quality check on a freshly protected car" loading="lazy" /></div>
         <div class="step-body"><span class="step-n">04</span><h3>QC &amp; drive out</h3><p>Panel-by-panel quality check, tyre dressing and glass polish. Finish your coffee, collect a car that looks — and smells — brand new.</p></div>
       </article>
     </div>
-    <div class="wrap"><div class="pin-progress"><i id="pinProgress"></i></div></div>
   </div>
 </section>
 
-<!-- BEFORE / AFTER -->
-<section class="shine" id="shine">
-  <div class="wrap">
-    <div class="sec-head sec-head--center">
-      <span class="eyebrow">03 — Drag the shine</span>
-      <h2 class="reveal-words">From dull drive to <em class="serif">head-turner</em>.</h2>
-    </div>
-    <div class="ba reveal" id="baBox" data-cursor="Drag">
-      <img class="ba-base" src="assets/images/polishing-gloss.jpg" alt="Car paint before detailing, shown dull and desaturated" />
-      <div class="ba-after" id="baAfter"><img src="assets/images/polishing-gloss.jpg" alt="Same car after ShineCars polishing, in full glossy colour" /></div>
-      <span class="ba-tag l">Before</span><span class="ba-tag r">After ShineCars</span>
-      <div class="ba-handle" id="baHandle"><span>⟷</span></div>
-      <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Reveal the after-detailing result" />
-    </div>
-    <p class="note">Illustrative slider using a studio photo — see <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">@shinecars_ncr</a> for real transformations.</p>
-  </div>
-</section>
 
 <!-- KAFE -->
 <section class="cafe" id="cafe">
   <div class="wrap cafe-grid">
     <div class="cafe-stack reveal" data-depth>
-      <img class="c1" src="assets/images/cafe-interior.jpg" alt="Warm cafe seating with marble tables and a coffee counter" loading="lazy" />
-      <img class="c2" src="assets/images/cafe-meal.webp" alt="A relaxed cafe meal with burger, fries and coffee" loading="lazy" />
+      <div class="ph float-a c1"><img src="assets/images/cafe-interior.jpg" alt="Warm cafe seating with marble tables and a coffee counter" loading="lazy" /></div>
+      <div class="ph float-b c2"><img src="assets/images/cafe-meal.webp" alt="A relaxed cafe meal with burger, fries and coffee" loading="lazy" /></div>
       <span class="cafe-chip">☕ Steps from the studio</span>
     </div>
     <div>
-      <span class="eyebrow">04 — Kafe ShineCars</span>
+      <span class="eyebrow">03 — Kafe ShineCars</span>
       <h2 class="reveal-words">Your car gets a makeover. <em class="serif">You get lunch.</em></h2>
       <p class="reveal">No plastic chair, no watching foam dry. Settle into our own cafe beside the studio with coffee, snacks or a full meal — by the time you're done, your car is polished, protected and ready.</p>
       <div class="cafe-facts reveal">
@@ -308,21 +291,16 @@
 <section class="reviews" id="reviews">
   <div class="wrap">
     <div class="sec-head sec-head--center">
-      <span class="eyebrow">05 — Loved across NCR</span>
+      <span class="eyebrow">04 — Loved across NCR</span>
       <h2 class="reveal-words">People keep <em class="serif">coming back</em>.</h2>
     </div>
-    <div class="carousel" id="carousel" data-cursor="Drag">
-      <div class="ring" id="ring">
-        <blockquote class="rev"><div class="stars">★★★★★</div><p>“The best car cleaning service. I am using their service since ages. Staff is really good. They make the car look new from the inside and outside. I highly recommend ShineCars!”</p><footer>Long-time customer · public listing</footer></blockquote>
-        <blockquote class="rev"><div class="stars">★★★★★</div><p>“True value for money and exceptional services — be it car cleaning or home cleaning!”</p><footer>Verified customer · Delhi</footer></blockquote>
-        <blockquote class="rev"><div class="stars">★★★★★</div><p>“Have been using them since a year and they do an awesome job in dry-cleaning. After their job, no one can guess what I use my car for. Great service.”</p><footer>Interior dry-clean customer · Delhi NCR</footer></blockquote>
-        <blockquote class="rev"><div class="stars">★★★★★</div><p>“A car that looks brand new, a refreshing cafe experience and a service that makes the whole visit worthwhile! Loved the attention to cleanliness and the hassle-free booking.”</p><footer><a href="https://www.instagram.com/reel/DfZgRHVhgxf/" target="_blank" rel="noopener">The Hungry Yatris ↗</a> · Nov 2026</footer></blockquote>
-      </div>
     </div>
-    <div class="car-nav">
-      <button class="round" id="revPrev" type="button" aria-label="Previous review">←</button>
-      <div class="dots" id="revDots"></div>
-      <button class="round" id="revNext" type="button" aria-label="Next review">→</button>
+  <div class="rev-viewport" id="revViewport">
+    <div class="rev-track" id="revTrack">
+      <blockquote class="rev"><div class="stars">★★★★★</div><p>“The best car cleaning service. I am using their service since ages. Staff is really good. They make the car look new from the inside and outside. I highly recommend ShineCars!”</p><footer>Long-time customer · public listing</footer></blockquote>
+      <blockquote class="rev"><div class="stars">★★★★★</div><p>“True value for money and exceptional services — be it car cleaning or home cleaning!”</p><footer>Verified customer · Delhi</footer></blockquote>
+      <blockquote class="rev"><div class="stars">★★★★★</div><p>“Have been using them since a year and they do an awesome job in dry-cleaning. After their job, no one can guess what I use my car for. Great service.”</p><footer>Interior dry-clean customer · Delhi NCR</footer></blockquote>
+      <blockquote class="rev"><div class="stars">★★★★★</div><p>“A car that looks brand new, a refreshing cafe experience and a service that makes the whole visit worthwhile! Loved the attention to cleanliness and the hassle-free booking.”</p><footer><a href="https://www.instagram.com/reel/DfZgRHVhgxf/" target="_blank" rel="noopener">The Hungry Yatris ↗</a> · Nov 2026</footer></blockquote>
     </div>
   </div>
 </section>
@@ -331,7 +309,7 @@
 <section class="book" id="book">
   <div class="wrap">
     <div class="sec-head sec-head--center">
-      <span class="eyebrow">06 — Book in 60 seconds</span>
+      <span class="eyebrow">05 — Book in 60 seconds</span>
       <h2 class="reveal-words">Let's get your car <em class="serif">shining</em>.</h2>
       <p class="reveal">Four quick taps. No payment now — we confirm your slot on WhatsApp.</p>
     </div>
@@ -444,18 +422,15 @@
 </main>
 
 <footer class="site">
-  <div class="wrap">
-    <div class="foot-big" aria-hidden="true">SHINE<em>CARS</em></div>
-    <div class="foot-row">
-      <p>Premium, hassle-free car detailing and cleaning across Delhi NCR — at our studio and at your doorstep. Since 2014.</p>
-      <nav class="foot-links" aria-label="Footer">
-        <a href="#services">Services</a><a href="#process">Process</a><a href="#cafe">Kafe</a><a href="#reviews">Reviews</a><a href="#book">Book</a>
-        <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">Instagram — Studio</a>
-        <a href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">Instagram — Kafe</a>
-      </nav>
-    </div>
-    <div class="copy"><span>© 2026 ShineCars. All rights reserved.</span><span>Your Car Detailing Specialist · Delhi NCR</span></div>
+  <div class="wrap foot">
+    <span>© 2026 ShineCars · Delhi NCR</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#services">Services</a><a href="#cafe">Kafe</a><a href="#book">Book</a>
+      <a href="tel:+919811924347">+91-98119 24347</a>
+      <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">Instagram</a>
+    </nav>
   </div>
+  <p class="wrap credit">3D car: “Car Concept” by Unity Fan / Khronos Group, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (modified).</p>
 </footer>
 
 <!-- Mobile quick-action bar -->
@@ -474,7 +449,7 @@
 <script defer src="assets/js/vendor/gsap.min.js"></script>
 <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/js/vendor/lenis.min.js"></script>
-<script defer src="assets/js/main.js?v=20261215a"></script>
-<script type="module" src="assets/js/scene3d.js?v=20261215a"></script>
+<script defer src="assets/js/main.js?v=20261215d"></script>
+<script type="module" src="assets/js/scene3d.js?v=20261215d"></script>
 </body>
 </html>

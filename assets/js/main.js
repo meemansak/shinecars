@@ -1,14 +1,13 @@
 /* ============================================================================
    ShineCars — assets/js/main.js
    All page behaviour except the 3D hero (see scene3d.js).
-     0. Setup + helpers          8. Process: pinned horizontal journey
-     1. Preloader                9. Before / after slider
-     2. Custom cursor           10. Reviews 3D carousel
-     3. Nav, menu, progress     11. Booking wizard (WhatsApp / backend)
-     4. Motion: Lenis + GSAP    12. Quick-book from service cards
-     5. Text reveals, counters  13. Mobile quickbar
-     6. Hero configurator       14. Magnetic buttons
-     7. Services tabs + 3D tilt
+     0. Setup + helpers          8. Process steps
+     1. Start (no loading screen) 9. Floating, hover-reactive photos
+     2. Car cursor               10. Reviews row driven by scroll
+     3. Nav, logo letters        11. Booking wizard (WhatsApp / backend)
+     4/5. Reveals, counters      12. Quick-book from service cards
+     6. Hero configurator        13. Mobile quickbar
+     7. Services tabs + tilt     14. Magnetic buttons
    Libraries (local): GSAP 3.13 + ScrollTrigger, Lenis 1.3. Everything
    degrades gracefully: without them content is simply shown, never hidden.
    ========================================================================== */
@@ -49,64 +48,43 @@
     else el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
-  /* 1. Preloader -------------------------------------------------------- */
-  var loader = $('#loader'), loaderBar = $('#loaderBar'), loaderNum = $('#loaderNum');
-  var ready = false;
-  document.body.classList.add('is-loading');
-  var pct = 0;
-  var tick = setInterval(function () {
-    pct = Math.min(pct + Math.random() * 14, ready ? 100 : 88);
-    if (loaderBar) loaderBar.style.width = pct + '%';
-    if (loaderNum) loaderNum.textContent = Math.round(pct);
-    if (pct >= 100) { clearInterval(tick); setTimeout(finishLoad, 180); }
-  }, 70);
-  function markReady() { ready = true; }
-  if (document.readyState === 'complete') markReady(); else on(window, 'load', markReady);
-  setTimeout(markReady, 1400);
-  setTimeout(finishLoad, 3200);
-  var loaded = false;
-  function finishLoad() {
-    if (loaded) return;
-    loaded = true;
-    if (loader) loader.classList.add('done');
-    document.body.classList.remove('is-loading');
-    introHero();
-    if (hasGsap) ST.refresh();
-  }
+  /* 1. Start (no loading screen) ---------------------------------------- */
+  requestAnimationFrame(function () { introHero(); if (hasGsap) ST.refresh(); });
+  on(window, 'load', function () { if (hasGsap) ST.refresh(); });
 
-  /* 2. Custom cursor ---------------------------------------------------- */
-  var cursor = $('#cursor'), dot = $('#cursorDot'), cLabel = $('#cursorLabel');
-  if (canHover && cursor && !reduceMotion) {
-    var mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+  /* 2. Car cursor ------------------------------------------------------- */
+  var cursor = $('#cursor'), cLabel = $('#cursorLabel');
+  if (canHover && cursor) {
+    var mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, ang = 0, tAng = 0;
     on(window, 'pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
-      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
       document.body.classList.add('has-cursor');
     }, { passive: true });
     on(document, 'mouseleave', function () { document.body.classList.remove('has-cursor'); });
     on(window, 'pointerdown', function () { cursor.classList.add('is-down'); });
     on(window, 'pointerup', function () { cursor.classList.remove('is-down'); });
-    (function follow() {
-      cx += (mx - cx) * 0.18; cy += (my - cy) * 0.18;
-      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)' + (cursor.classList.contains('is-down') ? ' scale(.85)' : '');
-      requestAnimationFrame(follow);
+    (function drive() {
+      var dx = mx - cx, dy = my - cy;
+      cx += dx * 0.22; cy += dy * 0.22;
+      if (dx * dx + dy * dy > 4) tAng = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      var d = ((tAng - ang + 540) % 360) - 180;
+      ang += d * 0.18;
+      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px) rotate(' + ang + 'deg)';
+      cLabel.style.transform = 'translate(' + (cx + 22) + 'px,' + (cy + 18) + 'px)';
+      requestAnimationFrame(drive);
     })();
     on(document, 'pointerover', function (e) {
       var lab = e.target.closest('[data-cursor]');
-      var hov = e.target.closest('a,button,label,input,select,.card3d');
-      if (lab && !hov) {
-        cLabel.textContent = lab.getAttribute('data-cursor');
-        cursor.classList.add('is-label'); cursor.classList.remove('is-hover');
-      } else if (hov) {
-        cursor.classList.add('is-hover'); cursor.classList.remove('is-label');
-      } else {
-        cursor.classList.remove('is-hover', 'is-label');
-      }
+      var hov = e.target.closest('a,button,label,input,select,.card3d,.ph,.rev');
+      cursor.classList.toggle('is-hover', !!hov);
+      if (lab && !e.target.closest('a,button')) { cLabel.textContent = lab.getAttribute('data-cursor'); cLabel.classList.add('show'); }
+      else cLabel.classList.remove('show');
     });
   }
 
   /* 3. Nav, menu, scroll progress -------------------------------------- */
-  var nav = $('#nav'), burger = $('#burger'), links = $('#navLinks'), bar = $('#scrollBar');
+  var nav = $('#nav'), burger = $('#burger'), links = $('#navLinks');
   var lastY = 0;
   function onScroll() {
     var y = window.scrollY;
@@ -115,11 +93,24 @@
     nav.classList.toggle('is-hidden', !menuOpen && y > 500 && y > lastY + 2);
     if (y < lastY - 2) nav.classList.remove('is-hidden');
     lastY = y;
-    var max = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
   }
   on(window, 'scroll', onScroll, { passive: true });
   onScroll();
+  /* Logo letters lift toward the mouse. */
+  var letters = $$('#logoWord i');
+  if (canHover && letters.length && !reduceMotion) {
+    on(window, 'pointermove', function (e) {
+      if (e.clientY > 140) { letters.forEach(function (l) { l.style.transform = ''; }); return; }
+      letters.forEach(function (l) {
+        var r = l.getBoundingClientRect();
+        var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        var d = Math.sqrt(dx * dx + dy * dy);
+        var f = Math.max(0, 1 - d / 120);
+        l.style.transition = 'transform .25s cubic-bezier(.22,1,.36,1), color .3s';
+        l.style.transform = 'translate(' + (dx * f * 0.12) + 'px,' + (-10 * f) + 'px) scale(' + (1 + f * 0.35) + ') rotate(' + (dx * f * 0.08) + 'deg)';
+      });
+    }, { passive: true });
+  }
   on(burger, 'click', function () {
     var open = links.classList.toggle('open');
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -197,12 +188,8 @@
     /* Kafe image stack parallax. */
     gsap.to('.cafe-stack .c2', { yPercent: -18, rotate: -3, ease: 'none', scrollTrigger: { trigger: '.cafe', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.to('.cafe-stack .c1', { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.cafe', start: 'top bottom', end: 'bottom top', scrub: true } });
-    /* Before/after box tilts up into view. */
-    gsap.from('.ba', { rotateX: 24, scale: 0.9, transformPerspective: 1400, ease: 'none', scrollTrigger: { trigger: '.ba', start: 'top bottom', end: 'top 30%', scrub: true } });
     /* Wizard rises in. */
     gsap.from('.wizard', { y: 80, opacity: 0, rotateX: -12, transformPerspective: 1400, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.wizard', start: 'top 85%' } });
-    /* Footer big word. */
-    gsap.from('.foot-big', { yPercent: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: 'footer.site', start: 'top bottom', end: 'top 40%', scrub: true } });
     /* Marquee skews with scroll velocity. */
     var mq = $('#mqTrack');
     ST.create({ onUpdate: function (self) {
@@ -248,10 +235,41 @@
   }
   radioGroup('.sw', 'color', 'shine:paint');
   radioGroup('.fin', 'finish', 'shine:finish');
+  var cfgName = $('#cfgName'), cfgStatus = $('#cfgStatus');
+  var FX_TEXT = {
+    dirty: 'A week of Delhi dust and grime…',
+    wash: 'Foam bath, then a pressure rinse…',
+    ceramic: 'Wiping on a ceramic coating…',
+    graphene: 'Spraying the graphene layer…',
+    ppf: 'Rolling on clear paint protection film…',
+    matte: 'Laying a satin matte PPF wrap…'
+  };
+  var DONE_TEXT = {
+    dirty: 'Dirty! Tap <b>After wash</b> to clean it.',
+    wash: '<b>Washed</b> — clean, wet shine.',
+    ceramic: '<b>Ceramic</b> — deep, mirror-like gloss.',
+    graphene: '<b>Graphene</b> — glossy with a slick sheen.',
+    ppf: '<b>PPF</b> — invisible armour, extra gloss.',
+    matte: '<b>Matte PPF</b> — a smooth satin finish.'
+  };
+  function cfgLabel() {
+    var a = $('.sw.is-on'), b = $('.fin.is-on');
+    if (cfgName && a && b) cfgName.textContent = a.getAttribute('data-name') + ' · ' + b.textContent.trim();
+  }
+  $$('.sw, .fin').forEach(function (b) { on(b, 'click', cfgLabel); });
+  on(document, 'shine:finish', function (e) {
+    var f = e.detail.finish;
+    $$('.fin').forEach(function (b) { b.classList.toggle('is-busy', b.getAttribute('data-finish') === f); });
+    if (cfgStatus) cfgStatus.textContent = FX_TEXT[f] || '';
+  });
+  on(document, 'shine:fx-done', function (e) {
+    $$('.fin').forEach(function (b) { b.classList.remove('is-busy'); });
+    if (cfgStatus) cfgStatus.innerHTML = DONE_TEXT[e.detail.finish] || '';
+  });
   setTimeout(function () {
     var h = $('.hero');
     if (h && !h.classList.contains('has-3d')) h.classList.add('no-3d');
-  }, 6000);
+  }, 20000);
 
   /* 7. Services: tabs + 3D tilt ---------------------------------------- */
   var tabs = $$('.tab'), ink = $('.tab-ink');
@@ -295,108 +313,67 @@
     });
   }
 
-  /* 8. Process: pinned horizontal journey ------------------------------- */
-  var pinWrap = $('.pin-wrap'), track = $('#pinTrack'), pBar = $('#pinProgress');
-  if (pinWrap && track) {
-    var steps = $$('.step', track);
-    var travel = function () { return Math.max(track.scrollWidth - innerWidth + 40, 0); };
-    var desktop = function () { return innerWidth > 760 && !reduceMotion; };
-    var setH = function () { pinWrap.style.height = desktop() ? (innerHeight + travel() * 1.1) + 'px' : ''; };
-    var update = function () {
-      if (!desktop()) return;
-      var rect = pinWrap.getBoundingClientRect();
-      var total = pinWrap.offsetHeight - innerHeight;
-      var p = clamp(-rect.top / (total || 1), 0, 1);
-      track.style.transform = 'translate3d(' + (-p * travel()) + 'px,0,0)';
-      if (pBar) pBar.style.width = p * 100 + '%';
+  /* 8. Process: steps flip up one after another --------------------------- */
+  if (motion) {
+    gsap.from('.step', {
+      y: 90, rotateX: -35, opacity: 0, transformPerspective: 1400, transformOrigin: '50% 100%',
+      duration: 1.2, ease: 'expo.out', stagger: 0.14,
+      scrollTrigger: { trigger: '#steps', start: 'top 85%' }
+    });
+    gsap.from('.mini', { y: 60, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.services', start: 'top 70%' } });
+  }
+
+  /* 9. Photos: tilt toward the mouse + moving light -------------------- */
+  if (canHover && !reduceMotion) {
+    $$('.ph').forEach(function (ph) {
+      if (ph.closest('.card3d')) return; /* service cards already tilt as a whole */
+      on(ph, 'pointermove', function (e) {
+        var r = ph.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        ph.style.setProperty('--mx', x * 100 + '%');
+        ph.style.setProperty('--my', y * 100 + '%');
+        ph.style.transition = 'transform .2s ease-out';
+        ph.style.transform = 'perspective(900px) rotateY(' + ((x - 0.5) * 12) + 'deg) rotateX(' + ((0.5 - y) * 10) + 'deg) scale(1.03)';
+      });
+      on(ph, 'pointerleave', function () {
+        ph.style.transition = 'transform .7s cubic-bezier(.22,1,.36,1)';
+        ph.style.transform = '';
+      });
+    });
+    $$('.card3d .ph').forEach(function (ph) {
+      on(ph, 'pointermove', function (e) {
+        var r = ph.getBoundingClientRect();
+        ph.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%');
+        ph.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%');
+      });
+    });
+  }
+
+  /* 10. Reviews: the row slides sideways as you scroll ------------------- */
+  var revSec = $('#reviews'), revTrack = $('#revTrack');
+  if (revSec && revTrack) {
+    var revCards = $$('.rev', revTrack);
+    var revUpdate = function () {
+      var r = revSec.getBoundingClientRect();
+      var p = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1);
+      var travel = revTrack.scrollWidth - innerWidth;
+      var startX = innerWidth * 0.55;
+      var endX = -travel - innerWidth * 0.05;
+      var x = startX + (endX - startX) * (reduceMotion ? 0.5 : p);
+      revTrack.style.transform = 'translate3d(' + x + 'px,0,0)';
+      if (reduceMotion) return;
       var mid = innerWidth / 2;
-      steps.forEach(function (s) {
-        var r = s.getBoundingClientRect();
-        var d = clamp((r.left + r.width / 2 - mid) / innerWidth, -1, 1);
-        s.style.transform = 'rotateY(' + (-d * 28) + 'deg) scale(' + (1 - Math.abs(d) * 0.12) + ')';
-        s.style.opacity = 1 - Math.abs(d) * 0.45;
+      revCards.forEach(function (c) {
+        var cr = c.getBoundingClientRect();
+        var d = clamp((cr.left + cr.width / 2 - mid) / innerWidth, -1, 1);
+        c.style.transform = 'rotateY(' + (-d * 30) + 'deg) translateZ(' + (-Math.abs(d) * 120) + 'px)';
+        c.style.opacity = 1 - Math.abs(d) * 0.5;
       });
     };
-    setH();
-    on(window, 'resize', function () { setH(); update(); if (hasGsap) ST.refresh(); });
-    on(window, 'scroll', update, { passive: true });
-    if (lenis) lenis.on('scroll', update);
-    update();
-  }
-
-  /* 9. Before / after --------------------------------------------------- */
-  var range = $('#baRange'), after = $('#baAfter'), handle = $('#baHandle');
-  function setBA(v) {
-    after.style.clipPath = 'inset(0 0 0 ' + v + '%)';
-    handle.style.left = v + '%';
-  }
-  if (range) {
-    on(range, 'input', function () { setBA(range.value); });
-    setBA(range.value);
-    /* Gentle auto-demo once when it scrolls into view. */
-    if (motion) {
-      ST.create({ trigger: '#baBox', start: 'top 60%', once: true, onEnter: function () {
-        var o = { v: 50 };
-        gsap.timeline().to(o, { v: 82, duration: 0.9, ease: 'power2.inOut', onUpdate: function () { setBA(o.v); range.value = o.v; } })
-          .to(o, { v: 22, duration: 1.1, ease: 'power2.inOut', onUpdate: function () { setBA(o.v); range.value = o.v; } })
-          .to(o, { v: 50, duration: 0.8, ease: 'power2.inOut', onUpdate: function () { setBA(o.v); range.value = o.v; } });
-      } });
-    }
-  }
-
-  /* 10. Reviews 3D carousel -------------------------------------------- */
-  var ring = $('#ring'), carEl = $('#carousel');
-  if (ring && carEl) {
-    var cards = $$('.rev', ring), N = cards.length, step = 360 / N;
-    var dotsBox = $('#revDots');
-    var rot = 0, targetRot = 0, idx = 0, drag = false, sx = 0, startRot = 0, hover = false;
-    cards.forEach(function (c, i) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('aria-label', 'Review ' + (i + 1));
-      on(b, 'click', function () { go(i); });
-      dotsBox.appendChild(b);
-    });
-    var dots = $$('button', dotsBox);
-    function go(i) {
-      var diff = ((i - idx) % N + N) % N;
-      if (diff > N / 2) diff -= N;
-      idx = ((i % N) + N) % N;
-      targetRot -= diff * step;
-      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === idx); });
-    }
-    go(0);
-    on($('#revPrev'), 'click', function () { go(idx - 1); });
-    on($('#revNext'), 'click', function () { go(idx + 1); });
-    on(carEl, 'pointerenter', function () { hover = true; });
-    on(carEl, 'pointerleave', function () { hover = false; });
-    on(carEl, 'pointerdown', function (e) { drag = true; sx = e.clientX; startRot = targetRot; carEl.setPointerCapture(e.pointerId); });
-    on(carEl, 'pointermove', function (e) { if (drag) targetRot = startRot + (e.clientX - sx) * 0.35; });
-    function endDrag() {
-      if (!drag) return;
-      drag = false;
-      var nearest = Math.round(-targetRot / step);
-      targetRot = -nearest * step;
-      idx = ((nearest % N) + N) % N;
-      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === idx); });
-    }
-    on(carEl, 'pointerup', endDrag);
-    on(carEl, 'pointercancel', endDrag);
-    if (!reduceMotion) setInterval(function () { if (!hover && !drag && !document.hidden) go(idx + 1); }, 5200);
-    (function spin() {
-      rot += (targetRot - rot) * (reduceMotion ? 1 : 0.08);
-      var cur = -rot / step;
-      var spread = Math.min(cards[0].offsetWidth * 0.72, innerWidth * 0.34);
-      cards.forEach(function (c, i) {
-        var off = i - cur;
-        off = ((off % N) + N + N / 2) % N - N / 2;
-        var ab = Math.abs(off);
-        c.style.transform = 'translateX(' + (off * spread) + 'px) translateZ(' + (-ab * 220) + 'px) rotateY(' + (-off * 32) + 'deg)';
-        c.style.opacity = clamp(1 - ab * 0.38, 0, 1);
-        c.style.zIndex = 10 - Math.round(ab * 2);
-        c.style.pointerEvents = ab < 0.5 ? 'auto' : 'none';
-      });
-      requestAnimationFrame(spin);
-    })();
+    on(window, 'scroll', revUpdate, { passive: true });
+    on(window, 'resize', revUpdate);
+    if (lenis) lenis.on('scroll', revUpdate);
+    revUpdate();
   }
 
   /* 11. Booking wizard -------------------------------------------------- */

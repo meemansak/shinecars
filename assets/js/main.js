@@ -1,708 +1,621 @@
 /* ============================================================================
    ShineCars — assets/js/main.js
-   ----------------------------------------------------------------------------
-   ALL custom JavaScript for the ShineCars site lives here. No inline
-   <script> blocks in index.html (except the vendor <script src> tags).
-
-   Sections:
-     0. Setup + helpers (reduced motion, CDN fallback loader)
-     1. Mobile menu
-     2. Services marquee (seamless loop)
-     3. Scroll reveals (GSAP ScrollTrigger, with no-JS-safe fallback)
-     4. Animated counters
-     5. Hero parallax
-     6. 3D tilt cards
-     7. Pinned horizontal makeover journey
-     8. Before / after shine slider
-     9. Service quick-book links (preselect the booking form)
-    10. Booking form: validate -> backend POST -> WhatsApp fallback
-    11. Active nav / scrollspy + smooth anchor scrolling (Lenis)
-    12. Magnetic premium buttons
-    13. Motion bootstrap: Lenis + GSAP, with graceful fallbacks
-    14. Cursor trail + hero/logo glow (canvas 2D; word reveal lives in §3)
-
-   Libraries (local files, loaded before this file in index.html):
-     - GSAP 3.13.0            assets/js/vendor/gsap.min.js
-     - ScrollTrigger 3.13.0   assets/js/vendor/ScrollTrigger.min.js
-     - Lenis 1.3.4            assets/js/vendor/lenis.min.js
-   If a local vendor file fails to load, section 0 tries the same
-   version from the jsDelivr CDN once, then falls back to the
-   native (no-library) behaviours below — the page never breaks
-   and content is never left hidden.
+   All page behaviour except the 3D hero (see scene3d.js).
+     0. Setup + helpers          8. Process: pinned horizontal journey
+     1. Preloader                9. Before / after slider
+     2. Custom cursor           10. Reviews 3D carousel
+     3. Nav, menu, progress     11. Booking wizard (WhatsApp / backend)
+     4. Motion: Lenis + GSAP    12. Quick-book from service cards
+     5. Text reveals, counters  13. Mobile quickbar
+     6. Hero configurator       14. Magnetic buttons
+     7. Services tabs + 3D tilt
+   Libraries (local): GSAP 3.13 + ScrollTrigger, Lenis 1.3. Everything
+   degrades gracefully: without them content is simply shown, never hidden.
    ========================================================================== */
 (function () {
   'use strict';
 
-  /* ------------------------------------------------------------------ */
-  /* 0. Setup + helpers                                                  */
-  /* ------------------------------------------------------------------ */
+  /* 0. Setup ------------------------------------------------------------ */
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var canHover = window.matchMedia('(hover: hover)').matches;
-  var WA_NUMBER = '919811924347'; /* ShineCars WhatsApp number, no "+" */
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var WA_NUMBER = '919811924347';
+  var root = document.documentElement;
+  root.classList.add('js');
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  function on(el, ev, fn, o) { if (el) el.addEventListener(ev, fn, o || false); }
+  function clamp(v, a, b) { return Math.min(Math.max(v, a), b); }
 
-  document.documentElement.classList.add('js');
+  var gsap = window.gsap, ST = window.ScrollTrigger;
+  var hasGsap = !!(gsap && ST);
+  var motion = hasGsap && !reduceMotion;
+  if (hasGsap) gsap.registerPlugin(ST);
+  if (motion) root.classList.add('motion');
 
-  function $(id) { return document.getElementById(id); }
-  function on(el, evt, fn, opts) { if (el) el.addEventListener(evt, fn, opts || false); }
+  var lenis = null;
+  if (window.Lenis && !reduceMotion) {
+    lenis = new window.Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.95 });
+    if (hasGsap) {
+      lenis.on('scroll', ST.update);
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
+    }
+  }
+  function scrollToEl(el, offset) {
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: offset || -70, duration: 1.3 });
+    else el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
 
-  /* Load a script from a URL once; resolves true on load, false on error. */
-  function loadScript(src) {
-    return new Promise(function (resolve) {
-      var s = document.createElement('script');
-      s.src = src; s.async = true;
-      s.onload = function () { resolve(true); };
-      s.onerror = function () { resolve(false); };
-      document.head.appendChild(s);
+  /* 1. Preloader -------------------------------------------------------- */
+  var loader = $('#loader'), loaderBar = $('#loaderBar'), loaderNum = $('#loaderNum');
+  var ready = false;
+  document.body.classList.add('is-loading');
+  var pct = 0;
+  var tick = setInterval(function () {
+    pct = Math.min(pct + Math.random() * 14, ready ? 100 : 88);
+    if (loaderBar) loaderBar.style.width = pct + '%';
+    if (loaderNum) loaderNum.textContent = Math.round(pct);
+    if (pct >= 100) { clearInterval(tick); setTimeout(finishLoad, 180); }
+  }, 70);
+  function markReady() { ready = true; }
+  if (document.readyState === 'complete') markReady(); else on(window, 'load', markReady);
+  setTimeout(markReady, 1400);
+  setTimeout(finishLoad, 3200);
+  var loaded = false;
+  function finishLoad() {
+    if (loaded) return;
+    loaded = true;
+    if (loader) loader.classList.add('done');
+    document.body.classList.remove('is-loading');
+    introHero();
+    if (hasGsap) ST.refresh();
+  }
+
+  /* 2. Custom cursor ---------------------------------------------------- */
+  var cursor = $('#cursor'), dot = $('#cursorDot'), cLabel = $('#cursorLabel');
+  if (canHover && cursor && !reduceMotion) {
+    var mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+    on(window, 'pointermove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
+      document.body.classList.add('has-cursor');
+    }, { passive: true });
+    on(document, 'mouseleave', function () { document.body.classList.remove('has-cursor'); });
+    on(window, 'pointerdown', function () { cursor.classList.add('is-down'); });
+    on(window, 'pointerup', function () { cursor.classList.remove('is-down'); });
+    (function follow() {
+      cx += (mx - cx) * 0.18; cy += (my - cy) * 0.18;
+      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)' + (cursor.classList.contains('is-down') ? ' scale(.85)' : '');
+      requestAnimationFrame(follow);
+    })();
+    on(document, 'pointerover', function (e) {
+      var lab = e.target.closest('[data-cursor]');
+      var hov = e.target.closest('a,button,label,input,select,.card3d');
+      if (lab && !hov) {
+        cLabel.textContent = lab.getAttribute('data-cursor');
+        cursor.classList.add('is-label'); cursor.classList.remove('is-hover');
+      } else if (hov) {
+        cursor.classList.add('is-hover'); cursor.classList.remove('is-label');
+      } else {
+        cursor.classList.remove('is-hover', 'is-label');
+      }
     });
   }
 
-  /* ------------------------------------------------------------------ */
-  /* 1. Mobile menu                                                      */
-  /* ------------------------------------------------------------------ */
-  var burger = $('burger');
-  var navLinks = $('navLinks');
+  /* 3. Nav, menu, scroll progress -------------------------------------- */
+  var nav = $('#nav'), burger = $('#burger'), links = $('#navLinks'), bar = $('#scrollBar');
+  var lastY = 0;
+  function onScroll() {
+    var y = window.scrollY;
+    nav.classList.toggle('is-solid', y > 30);
+    var menuOpen = links.classList.contains('open');
+    nav.classList.toggle('is-hidden', !menuOpen && y > 500 && y > lastY + 2);
+    if (y < lastY - 2) nav.classList.remove('is-hidden');
+    lastY = y;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
+  }
+  on(window, 'scroll', onScroll, { passive: true });
+  onScroll();
   on(burger, 'click', function () {
-    var open = navLinks.classList.toggle('open');
+    var open = links.classList.toggle('open');
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    burger.textContent = open ? '\u2715' : '\u2630';
   });
-  on(navLinks, 'click', function (e) {
-    if (e.target.tagName === 'A') {
-      navLinks.classList.remove('open');
-      burger.setAttribute('aria-expanded', 'false');
-      burger.textContent = '\u2630';
-    }
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* 2. Services marquee — duplicate the track for a seamless loop      */
-  /*    (the loop itself is the CSS animation in style.css)              */
-  /* ------------------------------------------------------------------ */
-  var mq = $('mqTrack');
-  if (mq) mq.innerHTML += mq.innerHTML;
-
-  /* ------------------------------------------------------------------ */
-  /* 8. Before / after shine slider (no library needed)                  */
-  /* ------------------------------------------------------------------ */
-  var range = $('baRange'), after = $('baAfter'),
-      handle = $('baHandle'), knob = $('baKnob'),
-      afterImg = $('baAfterImg'), baBox = $('baBox');
-  function baSet(v) {
-    if (!range) return;
-    after.style.clipPath = 'inset(0 0 0 ' + v + '%)';
-    handle.style.left = v + '%';
-    knob.style.left = v + '%';
-    afterImg.style.width = baBox.clientWidth + 'px';
-  }
-  on(range, 'input', function () { baSet(range.value); });
-  on(window, 'resize', function () { baSet(range.value); });
-  baSet(55);
-
-  /* ------------------------------------------------------------------ */
-  /* 9. Service quick-book links preselect the booking form             */
-  /*    (matches the human option label; the option *value* is the     */
-  /*    machine value sent to the backend, e.g. "ceramic-coating")      */
-  /* ------------------------------------------------------------------ */
-  document.querySelectorAll('[data-service]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      var sel = $('service'), want = a.getAttribute('data-service');
-      for (var i = 0; i < sel.options.length; i++) {
-        if (sel.options[i].text.replace(/\s+/g, ' ').trim().indexOf(want.split(' (')[0]) === 0 ||
-            sel.options[i].text.indexOf(want) > -1) {
-          sel.selectedIndex = i;
-          break;
-        }
-      }
-    });
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* 10. Booking form: validate -> backend POST -> WhatsApp fallback     */
-  /*     Payload: {customer_name, car_model, service, preferred_date,   */
-  /*     location, source: "website-booking", submitted_at}              */
-  /*     Backend is OFF by default: the form's data-backend-url is      */
-  /*     empty, so bookings go straight to WhatsApp (today's flow).     */
-  /*     Set data-backend-url="/api/book.php" (see api/book.php and     */
-  /*     README > Booking backend) to POST to a backend instead; if     */
-  /*     that POST fails, the form still falls back to WhatsApp so no   */
-  /*     booking is ever lost. No payment is taken here; the slot is    */
-  /*     confirmed on chat.                                              */
-  /* ------------------------------------------------------------------ */
-  var bookForm = $('booking-form');
-  var submitBtn = $('booking-submit');
-  var formStatus = $('form-status');
-  var submitDefaultLabel = submitBtn ? submitBtn.textContent : '';
-  var submitting = false;
-
-  /* Don't let the date picker offer past dates. */
-  (function () {
-    var dateInput = $('preferred_date');
-    if (dateInput && !dateInput.min) {
-      dateInput.min = new Date().toISOString().slice(0, 10);
-    }
-  })();
-
-  function setStatus(msg, kind) {
-    if (!formStatus) return;
-    formStatus.textContent = msg;
-    formStatus.classList.remove('is-success', 'is-error');
-    if (kind) formStatus.classList.add(kind);
-  }
-  function setSubmitting(on, label) {
-    submitting = on;
-    if (!submitBtn) return;
-    submitBtn.disabled = on;
-    submitBtn.setAttribute('aria-busy', on ? 'true' : 'false');
-    if (label) submitBtn.textContent = label;
-  }
-  function selectedLabel(id) {
-    var sel = $(id);
-    return sel.options[sel.selectedIndex].text;
-  }
-  function openWhatsApp(payload) {
-    var lines = ['Hi ShineCars! I want to book a detailing service.'];
-    lines.push('Service: ' + selectedLabel('service'));
-    if (payload.car_model) lines.push('Car: ' + payload.car_model);
-    if (payload.preferred_date) lines.push('Preferred date: ' + payload.preferred_date);
-    lines.push('Location: ' + selectedLabel('location'));
-    if (payload.customer_name) lines.push('Name: ' + payload.customer_name);
-    window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
-  }
-  function postBooking(payload, url) {
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, 8000);
-    return fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    }).then(function (res) {
-      clearTimeout(timer);
-      if (!res.ok) throw new Error('Backend returned HTTP ' + res.status);
-      return res.json().catch(function () { return {}; });
-    }).then(function (data) {
-      if (data && data.ok === false) throw new Error(data.message || 'Backend rejected the booking');
-      return data;
-    }).catch(function (err) { clearTimeout(timer); throw err; });
-  }
-  on(bookForm, 'submit', function (e) {
-    e.preventDefault();
-    if (submitting) return; /* prevent double-submit */
-    bookForm.classList.add('was-validated');
-    if (!bookForm.checkValidity()) {
-      bookForm.reportValidity();
-      setStatus('Please fill in the highlighted fields.', 'is-error');
-      return;
-    }
-    var payload = {
-      customer_name: $('customer_name').value.trim(),
-      car_model: $('car_model').value.trim(),
-      service: $('service').value,
-      preferred_date: $('preferred_date').value,
-      location: $('location').value,
-      source: 'website-booking',
-      submitted_at: new Date().toISOString()
-    };
-    var backendUrl = (bookForm.getAttribute('data-backend-url') || '').trim();
-    if (!backendUrl) {
-      /* No backend configured (default): WhatsApp-only flow. */
-      setSubmitting(true, 'Opening WhatsApp\u2026');
-      openWhatsApp(payload);
-      setStatus('Opening WhatsApp with your booking ready to send.', 'is-success');
-      setTimeout(function () { setSubmitting(false, submitDefaultLabel); }, 2500);
-      return;
-    }
-    setSubmitting(true, 'Sending\u2026');
-    setStatus('', '');
-    postBooking(payload, backendUrl).then(function () {
-      setStatus('\u2713 Booking sent \u2014 we will confirm your slot on WhatsApp shortly.', 'is-success');
-      submitBtn.textContent = '\u2713 Booking sent';
-      bookForm.reset();
-      setTimeout(function () { setSubmitting(false, submitDefaultLabel); setStatus('', ''); }, 5000);
-    }).catch(function () {
-      /* Backend failed: fall back to WhatsApp so no booking is lost. */
-      openWhatsApp(payload);
-      setStatus('Our booking system did not respond \u2014 opening WhatsApp instead so your booking still reaches us.', 'is-error');
-      setSubmitting(false, submitDefaultLabel);
-    });
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* 11a. Active nav / scrollspy (works with or without Lenis)          */
-  /* ------------------------------------------------------------------ */
-  var sectionIds = ['home', 'about', 'services', 'process', 'cafe', 'reviews', 'book'];
-  var navAnchors = document.querySelectorAll('nav.links a');
-  function updateActiveNav() {
-    var cur = 'home';
-    sectionIds.forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) cur = id;
-    });
-    navAnchors.forEach(function (a) {
-      a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
-    });
-  }
-  on(window, 'scroll', updateActiveNav, { passive: true });
-  updateActiveNav();
-
-  /* ------------------------------------------------------------------ */
-  /* 13. Motion bootstrap: Lenis smooth scroll + GSAP ScrollTrigger     */
-  /*     Everything in here degrades gracefully — see the fallbacks.    */
-  /* ------------------------------------------------------------------ */
-  var CDN = 'https://cdn.jsdelivr.net/npm/';
-  var lenis = null; /* exposed for anchor scrolling in section 11b */
-
-  function ensureLibraries() {
-    var jobs = [];
-    if (!window.gsap) {
-      jobs.push(loadScript(CDN + 'gsap@3.13.0/dist/gsap.min.js')
-        .then(function (ok) { return ok ? loadScript(CDN + 'gsap@3.13.0/dist/ScrollTrigger.min.js') : false; }));
-    }
-    if (!window.Lenis) {
-      jobs.push(loadScript(CDN + 'lenis@1.3.4/dist/lenis.min.js'));
-    }
-    if (!jobs.length) return Promise.resolve();
-    /* Don't block the page on a slow CDN: 4s, then proceed regardless. */
-    return Promise.race([
-      Promise.all(jobs),
-      new Promise(function (res) { setTimeout(res, 4000); })
-    ]);
-  }
-
-  function initMotion() {
-    var hasGsap = !!(window.gsap && window.ScrollTrigger);
-    var hasLenis = !!window.Lenis;
-    if (hasGsap) window.gsap.registerPlugin(window.ScrollTrigger);
-
-    /* ---- Lenis smooth scroll -------------------------------------- */
-    if (hasLenis && !reduceMotion) {
-      lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
-      if (hasGsap) {
-        lenis.on('scroll', window.ScrollTrigger.update);
-        window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-        window.gsap.ticker.lagSmoothing(0);
-      } else {
-        (function raf(time) { lenis.raf(time); requestAnimationFrame(raf); })(0);
-      }
-    }
-
-    /* ---- 3. Scroll reveals ---------------------------------------- */
-    if (hasGsap && !reduceMotion) {
-      /* GSAP animates *from* hidden; CSS never hides .reveal, so a
-         failed load can never leave content invisible. */
-      window.gsap.utils.toArray('.reveal').forEach(function (el) {
-        window.gsap.from(el, {
-          y: 28, opacity: 0, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true }
-        });
-      });
-      /* Word-by-word headline reveal (borrowed from the Wedditors
-         reference .note-word): each word lifts from opacity .22 /
-         y 22px, staggered — a one-time entrance, not scrubbed, so
-         it never fights the short pin. Without GSAP the words
-         simply render normally; CSS never hides them. */
-      var headWords = document.querySelectorAll('.word-reveal .w-word');
-      if (headWords.length) {
-        window.gsap.from(headWords, {
-          y: 22, opacity: 0.22, duration: 0.7, ease: 'power3.out', stagger: 0.07,
-          scrollTrigger: { trigger: '.pin-head', start: 'top 85%', once: true }
-        });
-      }
-      /* Fail-safe: anything still transparent in the viewport after
-         4s (e.g. a missed trigger) is shown immediately. */
-      setTimeout(function () {
-        document.querySelectorAll('.reveal').forEach(function (el) {
-          if (el.getBoundingClientRect().top < window.innerHeight &&
-              window.getComputedStyle(el).opacity === '0') {
-            window.gsap.set(el, { clearProps: 'all' });
-          }
-        });
-      }, 4000);
-    } else {
-      /* No-library fallback: the original IntersectionObserver that
-         adds .in (a no-op visually — content is visible by default). */
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-        });
-      }, { threshold: 0.05, rootMargin: '0px 0px 18% 0px' });
-      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
-      setTimeout(function () {
-        document.querySelectorAll('.reveal:not(.in)').forEach(function (el) { el.classList.add('in'); });
-      }, 3500);
-    }
-
-    /* ---- 4. Animated counters -------------------------------------- */
-    var counters = document.querySelectorAll('[data-count]');
-    if (hasGsap && !reduceMotion) {
-      counters.forEach(function (el) {
-        var end = parseInt(el.getAttribute('data-count'), 10);
-        var obj = { v: 0 };
-        window.gsap.to(obj, {
-          v: end, duration: 1.2, ease: 'power2.out',
-          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-          onUpdate: function () { el.textContent = Math.round(obj.v); }
-        });
-      });
-    } else {
-      var cio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          cio.unobserve(en.target);
-          var end = parseInt(en.target.getAttribute('data-count'), 10);
-          if (reduceMotion) { en.target.textContent = end; return; }
-          var t0 = null;
-          (function tick(ts) {
-            if (!t0) t0 = ts;
-            var p = Math.min((ts - t0) / 1100, 1);
-            en.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
-            if (p < 1) requestAnimationFrame(tick);
-          })(performance.now());
-        });
-      }, { threshold: 0.5 });
-      counters.forEach(function (el) { cio.observe(el); });
-    }
-
-    /* ---- 5. Hero parallax ------------------------------------------ */
-    var heroImg = $('heroImg');
-    if (heroImg && hasGsap && !reduceMotion) {
-      window.gsap.to(heroImg, {
-        yPercent: 18, scale: 1.06, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-      });
-    } else if (heroImg && !reduceMotion) {
-      on(window, 'scroll', function () {
-        var y = window.scrollY;
-        if (y < window.innerHeight * 1.2) {
-          heroImg.style.transform = 'translateY(' + (y * 0.22) + 'px) scale(1.06)';
-        }
-      }, { passive: true });
-    }
-
-    /* ---- 6. 3D tilt cards ------------------------------------------ */
-    if (!reduceMotion && canHover) {
-      document.querySelectorAll('[data-tilt]').forEach(function (card) {
-        if (hasGsap) {
-          var rX = window.gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3' });
-          var rY = window.gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3' });
-          card.addEventListener('mousemove', function (e) {
-            var r = card.getBoundingClientRect();
-            rY(((e.clientX - r.left) / r.width - 0.5) * 9);
-            rX(-((e.clientY - r.top) / r.height - 0.5) * 9);
-          });
-          card.addEventListener('mouseleave', function () { rX(0); rY(0); });
-        } else {
-          card.addEventListener('mousemove', function (e) {
-            var r = card.getBoundingClientRect();
-            var x = (e.clientX - r.left) / r.width - 0.5;
-            var y = (e.clientY - r.top) / r.height - 0.5;
-            card.style.transform = 'rotateY(' + (x * 9) + 'deg) rotateX(' + (-y * 9) + 'deg)';
-          });
-          card.addEventListener('mouseleave', function () {
-            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
-            card.style.transition = 'transform .5s ease';
-            setTimeout(function () { card.style.transition = ''; }, 500);
-          });
-        }
-      });
-    }
-
-    /* ---- 7. Pinned horizontal makeover journey --------------------- */
-    /* The pin itself stays CSS `position: sticky` (see .pin-sticky in
-       style.css) — GSAP only drives the horizontal travel + progress
-       bar, so the layout is identical with or without the library. */
-    var pinWrap = document.querySelector('.pin-wrap');
-    var track = $('pinTrack');
-    var bar = $('pinProgress');
-    if (pinWrap && track && bar) {
-      /* FIX (2026-11-10): pin distance is computed from the real
-         horizontal travel instead of a fixed 340vh. 100vh to show
-         the section + ~0.9x the travel distance, clamped to
-         150-210vh, so the sideways journey finishes quickly and
-         the page releases into the next section right away.
-         The no-GSAP fallback below derives its progress from
-         pinWrap.offsetHeight, so it follows this height too. */
-      var pinSetHeight = function () {
-        if (window.innerWidth <= 860 || reduceMotion) { pinWrap.style.height = ''; return; }
-        var travel = Math.max(track.scrollWidth - track.parentElement.clientWidth + 40, 0);
-        var h = Math.round(window.innerHeight + travel * 0.9);
-        h = Math.max(Math.min(h, window.innerHeight * 2.1), window.innerHeight * 1.5);
-        pinWrap.style.height = h + 'px';
-      };
-      pinSetHeight();
-      on(window, 'resize', function () {
-        pinSetHeight();
-        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-      });
-      if (hasGsap && !reduceMotion) {
-        window.gsap.matchMedia().add('(min-width: 861px)', function () {
-          window.gsap.to(track, {
-            x: function () {
-              return -Math.max(track.scrollWidth - track.parentElement.clientWidth + 40, 0);
-            },
-            ease: 'none',
-            scrollTrigger: {
-              trigger: pinWrap, start: 'top top', end: 'bottom bottom',
-              scrub: 0.3, invalidateOnRefresh: true,
-              onUpdate: function (self) { bar.style.width = (self.progress * 100) + '%'; }
-            }
-          });
-          return function () {
-            window.gsap.set(track, { x: 0 });
-            bar.style.width = '0%';
-            pinWrap.style.height = '';
-          };
-        });
-      } else {
-        /* No-library fallback: the original scroll-driven translation. */
-        var pinUpdate = function () {
-          if (reduceMotion || window.innerWidth <= 860) return;
-          var rect = pinWrap.getBoundingClientRect();
-          var total = pinWrap.offsetHeight - window.innerHeight;
-          var p = Math.min(Math.max(-rect.top / total, 0), 1);
-          var max = track.scrollWidth - track.parentElement.clientWidth + 40;
-          track.style.transform = 'translateX(' + (-p * Math.max(max, 0)) + 'px)';
-          bar.style.width = (p * 100) + '%';
-        };
-        on(window, 'scroll', pinUpdate, { passive: true });
-        on(window, 'resize', pinUpdate);
-        pinUpdate();
-      }
-    }
-
-    /* ---- 12. Magnetic premium buttons ------------------------------- */
-    /* Small pull toward the cursor; hover devices only, never with
-       reduced motion. Uses GSAP quickTo when available. */
-    if (hasGsap && canHover && !reduceMotion) {
-      document.querySelectorAll('.btn').forEach(function (btn) {
-        var xTo = window.gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3' });
-        var yTo = window.gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3' });
-        btn.addEventListener('mousemove', function (e) {
-          var r = btn.getBoundingClientRect();
-          xTo((e.clientX - r.left - r.width / 2) * 0.18);
-          yTo((e.clientY - r.top - r.height / 2) * 0.28);
-        });
-        btn.addEventListener('mouseleave', function () { xTo(0); yTo(0); });
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* 11b. Smooth anchor scrolling (needs Lenis if present)               */
-  /* ------------------------------------------------------------------ */
-  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
+  $$('a[href^="#"]').forEach(function (a) {
+    on(a, 'click', function (e) {
       var id = a.getAttribute('href');
       if (id.length < 2) return;
-      var target = document.querySelector(id);
-      if (!target) return;
+      var t = $(id);
+      if (!t) return;
       e.preventDefault();
-      if (lenis) {
-        lenis.scrollTo(target, { offset: -72, duration: 1.2 });
-      } else {
-        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-      }
-      /* Move keyboard focus to the section for accessibility. */
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
+      links.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+      scrollToEl(t, id === '#home' ? 0 : -70);
     });
   });
+  /* Scrollspy */
+  var spyLinks = $$('nav.links a');
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        spyLinks.forEach(function (l) { l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    spyLinks.forEach(function (l) { var s = $(l.getAttribute('href')); if (s) spy.observe(s); });
+  }
 
-  /* ------------------------------------------------------------------ */
-  /* 11c. Back-to-top button: appears after scrolling down, smooth     */
-  /*     scrolls to the top via Lenis when present.                     */
-  /* ------------------------------------------------------------------ */
-  var toTop = $('toTop');
-  if (toTop) {
-    var SHOW_AFTER = 600;
-    function updateToTop() {
-      toTop.classList.toggle('show', window.scrollY > SHOW_AFTER);
+  /* 4/5. Text reveals, hero intro, counters ---------------------------- */
+  /* Split headings into words (keeps <em> styling). */
+  function splitWords(el) {
+    var nodes = Array.prototype.slice.call(el.childNodes);
+    nodes.forEach(function (n) {
+      if (n.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var s = document.createElement('span'); s.className = 'rw'; s.textContent = part; frag.appendChild(s);
+        });
+        el.replaceChild(frag, n);
+      } else if (n.nodeType === 1) {
+        splitWords(n);
+      }
+    });
+  }
+  $$('.reveal-words').forEach(splitWords);
+
+  function introHero() {
+    if (!motion) return;
+    var tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.from('.hero-title .split', { yPercent: 115, rotate: 4, duration: 1.4, stagger: 0.12 })
+      .from('.hero .eyebrow', { y: 20, opacity: 0, duration: 1 }, 0.2)
+      .from('.hero .lede', { y: 30, opacity: 0, duration: 1.1 }, 0.45)
+      .from('.hero-ctas .btn', { y: 30, opacity: 0, duration: 1, stagger: 0.1 }, 0.6)
+      .from('.configurator', { y: 50, opacity: 0, rotateX: -20, transformPerspective: 800, duration: 1.3 }, 0.7)
+      .from('.hero-foot > *', { y: 24, opacity: 0, duration: 0.9, stagger: 0.07 }, 0.9);
+  }
+
+  if (motion) {
+    $$('.reveal-words').forEach(function (h) {
+      gsap.to(h.querySelectorAll('.rw'), {
+        opacity: 1, y: 0, yPercent: 0, rotateX: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06,
+        scrollTrigger: { trigger: h, start: 'top 85%' }
+      });
+    });
+    $$('.reveal').forEach(function (el) {
+      gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    });
+    /* Service cards fly in with a 3D flip, staggered. */
+    gsap.from('.svc-grid[data-panel="car"] .card3d', {
+      y: 80, rotateX: -25, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1, transformPerspective: 1200,
+      scrollTrigger: { trigger: '.svc-grid', start: 'top 85%' }
+    });
+    /* Kafe image stack parallax. */
+    gsap.to('.cafe-stack .c2', { yPercent: -18, rotate: -3, ease: 'none', scrollTrigger: { trigger: '.cafe', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.to('.cafe-stack .c1', { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.cafe', start: 'top bottom', end: 'bottom top', scrub: true } });
+    /* Before/after box tilts up into view. */
+    gsap.from('.ba', { rotateX: 24, scale: 0.9, transformPerspective: 1400, ease: 'none', scrollTrigger: { trigger: '.ba', start: 'top bottom', end: 'top 30%', scrub: true } });
+    /* Wizard rises in. */
+    gsap.from('.wizard', { y: 80, opacity: 0, rotateX: -12, transformPerspective: 1400, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.wizard', start: 'top 85%' } });
+    /* Footer big word. */
+    gsap.from('.foot-big', { yPercent: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: 'footer.site', start: 'top bottom', end: 'top 40%', scrub: true } });
+    /* Marquee skews with scroll velocity. */
+    var mq = $('#mqTrack');
+    ST.create({ onUpdate: function (self) {
+      var v = clamp(self.getVelocity() / -300, -8, 8);
+      gsap.to(mq, { skewX: v, duration: 0.4, overwrite: true });
+    } });
+  }
+
+  /* Counters */
+  function count(el) {
+    var end = +el.getAttribute('data-count'), t0 = null, dur = 1600;
+    if (reduceMotion) return;
+    el.textContent = '0';
+    function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
     }
-    on(window, 'scroll', updateToTop, { passive: true });
-    updateToTop();
-    toTop.addEventListener('click', function () {
-      if (lenis) lenis.scrollTo(0, { duration: reduceMotion ? 0 : 1.2 });
-      else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) { if (en.isIntersecting) { count(en.target); cio.unobserve(en.target); } });
+    }, { threshold: 0.6 });
+    $$('[data-count]').forEach(function (el) { cio.observe(el); });
+  }
+
+  /* Marquee: duplicate content for a seamless loop. */
+  var mqT = $('#mqTrack');
+  if (mqT) mqT.innerHTML += mqT.innerHTML;
+
+  /* 6. Hero configurator ------------------------------------------------ */
+  function radioGroup(sel, attr, evName) {
+    $$(sel).forEach(function (b) {
+      on(b, 'click', function () {
+        $$(sel).forEach(function (x) { x.classList.remove('is-on'); x.setAttribute('aria-checked', 'false'); });
+        b.classList.add('is-on'); b.setAttribute('aria-checked', 'true');
+        var d = {}; d[attr] = b.getAttribute('data-' + attr);
+        document.dispatchEvent(new CustomEvent(evName, { detail: d }));
+      });
+    });
+  }
+  radioGroup('.sw', 'color', 'shine:paint');
+  radioGroup('.fin', 'finish', 'shine:finish');
+  setTimeout(function () {
+    var h = $('.hero');
+    if (h && !h.classList.contains('has-3d')) h.classList.add('no-3d');
+  }, 6000);
+
+  /* 7. Services: tabs + 3D tilt ---------------------------------------- */
+  var tabs = $$('.tab'), ink = $('.tab-ink');
+  function moveInk(t) {
+    if (!ink || !t) return;
+    ink.style.width = t.offsetWidth + 'px';
+    ink.style.transform = 'translateX(' + (t.offsetLeft - 5) + 'px)';
+  }
+  tabs.forEach(function (t) {
+    on(t, 'click', function () {
+      tabs.forEach(function (x) { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+      moveInk(t);
+      var name = t.getAttribute('data-tab');
+      $$('[data-panel]').forEach(function (p) {
+        var show = p.getAttribute('data-panel') === name;
+        p.hidden = !show;
+        if (show && motion) gsap.fromTo(p.children, { y: 40, opacity: 0, rotateX: -15 }, { y: 0, opacity: 1, rotateX: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 });
+      });
+      if (hasGsap) ST.refresh();
+    });
+  });
+  moveInk($('.tab.is-on'));
+  on(window, 'resize', function () { moveInk($('.tab.is-on')); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveInk($('.tab.is-on')); });
+
+  if (canHover && !reduceMotion) {
+    $$('.card3d').forEach(function (card) {
+      var inner = $('.card3d-in', card);
+      on(card, 'pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        inner.style.transition = 'transform .15s ease-out, border-color .4s, box-shadow .6s';
+        inner.style.transform = 'rotateY(' + ((x - 0.5) * 14) + 'deg) rotateX(' + ((0.5 - y) * 12) + 'deg) translateZ(10px)';
+        inner.style.setProperty('--gx', x * 100 + '%');
+        inner.style.setProperty('--gy', y * 100 + '%');
+      });
+      on(card, 'pointerleave', function () {
+        inner.style.transition = '';
+        inner.style.transform = '';
+      });
     });
   }
 
-    /* ------------------------------------------------------------------ */
-  /* 14. Fine gold thread cursor trail + per-letter glow (2026-11-11)  */
-  /*     The tyre-tread trail read as cringe, so it is gone entirely. */
-  /*     The new trail is premium-minimal: a hairline gold thread    */
-  /*     (1px) with tiny fading dots, trailing just behind the        */
-  /*     cursor — thin, small and light, never a mark on the page.    */
-  /*     Canvas 2D only, no new dependency. Hover devices only, never  */
-  /*     with reduced motion; the rAF loop sleeps when idle.           */
-  /* ------------------------------------------------------------------ */
+  /* 8. Process: pinned horizontal journey ------------------------------- */
+  var pinWrap = $('.pin-wrap'), track = $('#pinTrack'), pBar = $('#pinProgress');
+  if (pinWrap && track) {
+    var steps = $$('.step', track);
+    var travel = function () { return Math.max(track.scrollWidth - innerWidth + 40, 0); };
+    var desktop = function () { return innerWidth > 760 && !reduceMotion; };
+    var setH = function () { pinWrap.style.height = desktop() ? (innerHeight + travel() * 1.1) + 'px' : ''; };
+    var update = function () {
+      if (!desktop()) return;
+      var rect = pinWrap.getBoundingClientRect();
+      var total = pinWrap.offsetHeight - innerHeight;
+      var p = clamp(-rect.top / (total || 1), 0, 1);
+      track.style.transform = 'translate3d(' + (-p * travel()) + 'px,0,0)';
+      if (pBar) pBar.style.width = p * 100 + '%';
+      var mid = innerWidth / 2;
+      steps.forEach(function (s) {
+        var r = s.getBoundingClientRect();
+        var d = clamp((r.left + r.width / 2 - mid) / innerWidth, -1, 1);
+        s.style.transform = 'rotateY(' + (-d * 28) + 'deg) scale(' + (1 - Math.abs(d) * 0.12) + ')';
+        s.style.opacity = 1 - Math.abs(d) * 0.45;
+      });
+    };
+    setH();
+    on(window, 'resize', function () { setH(); update(); if (hasGsap) ST.refresh(); });
+    on(window, 'scroll', update, { passive: true });
+    if (lenis) lenis.on('scroll', update);
+    update();
+  }
 
-  /* ---- 14a. Fine gold thread trail -------------------------------- */
-  var trail = (function () {
-    if (!canHover || reduceMotion) return null;
-    var canvas = $('trailCanvas');
-    if (!canvas) return null;
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var points = [], rafId = 0, running = false, lastMove = 0;
-    var lastX = null, lastY = null, acc = 0;
-    var MAX_POINTS = 22;      /* short tail — fades in under a second */
-    var STEP = 10;            /* one dot every ~10px of travel */
-    var MAX_ALPHA = 0.30;     /* barely there; gold, never loud */
-    var GOLD = '201,138,45';  /* --gold #c98a2d */
-    function resize() {
-      canvas.width = Math.round(window.innerWidth * dpr);
-      canvas.height = Math.round(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* 9. Before / after --------------------------------------------------- */
+  var range = $('#baRange'), after = $('#baAfter'), handle = $('#baHandle');
+  function setBA(v) {
+    after.style.clipPath = 'inset(0 0 0 ' + v + '%)';
+    handle.style.left = v + '%';
+  }
+  if (range) {
+    on(range, 'input', function () { setBA(range.value); });
+    setBA(range.value);
+    /* Gentle auto-demo once when it scrolls into view. */
+    if (motion) {
+      ST.create({ trigger: '#baBox', start: 'top 60%', once: true, onEnter: function () {
+        var o = { v: 50 };
+        gsap.timeline().to(o, { v: 82, duration: 0.9, ease: 'power2.inOut', onUpdate: function () { setBA(o.v); range.value = o.v; } })
+          .to(o, { v: 22, duration: 1.1, ease: 'power2.inOut', onUpdate: function () { setBA(o.v); range.value = o.v; } })
+          .to(o, { v: 50, duration: 0.8, ease: 'power2.inOut', onUpdate: function () { setBA(o.v); range.value = o.v; } });
+      } });
     }
-    resize();
-    on(window, 'resize', resize);
-    function addPoint(x, y) {
-      if (points.length >= MAX_POINTS) points.shift();
-      points.push({ x: x, y: y, life: 1, decay: 0.028 + Math.random() * 0.008 });
-    }
-    function tick(now) {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      /* Hairline thread through the points, oldest to newest. */
-      if (points.length > 1) {
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-        for (var i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
-        ctx.strokeStyle = 'rgba(' + GOLD + ',0.14)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      /* Tiny dots: newest 2.2px, fading to under 1px at the tail. */
-      for (var j = points.length - 1; j >= 0; j--) {
-        var p = points[j];
-        p.life -= p.decay;
-        if (p.life <= 0) { points.splice(j, 1); continue; }
-        var age = 1 - j / points.length; /* 0 = newest, 1 = oldest */
-        var r = 2.2 - age * 1.4;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(r, 0.6), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(' + GOLD + ',' + (p.life * MAX_ALPHA).toFixed(3) + ')';
-        ctx.fill();
-      }
-      if (points.length === 0 && now - lastMove > 1500) {
-        running = false; rafId = 0; return; /* sleep until next move */
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-    function wake() {
-      if (running) return;
-      running = true;
-      rafId = requestAnimationFrame(tick);
-    }
-    on(document, 'mousemove', function (e) {
-      var now = performance.now();
-      lastMove = now;
-      if (lastX === null) { lastX = e.clientX; lastY = e.clientY; return; }
-      var dx = e.clientX - lastX, dy = e.clientY - lastY;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 3) return;
-      acc += dist;
-      while (acc >= STEP) {
-        acc -= STEP;
-        var t = 1 - acc / dist;
-        addPoint(lastX + dx * t, lastY + dy * t);
-      }
-      lastX = e.clientX; lastY = e.clientY;
-      wake();
-    }, { passive: true });
-    return { wake: wake };
-  })();
+  }
 
-  /* ---- 14b. Per-letter glow ---------------------------------------- */
-  /* The old .glow-on lit the whole hero h1 / logo at once. Letters
-     are now split into .ltr spans; on hover the glow sweeps through
-     them one by one (~55ms stagger), each letter cycling orange ->
-     gold -> warm white (dark backgrounds) or orange -> gold -> ink
-     (light backgrounds), with a small jelly lift. The outlined
-     "DELHI–NCR" letters keep their transparent fill + orange
-     stroke and only gain a soft glow, never a fill. Section h2s
-     (except the pin-head h2, which already has its word-by-word
-     entrance) get the same letter-wave hover. The jelly is pure
-     CSS (.ltr.lit transform with an overshoot easing) on purpose:
-     GSAP inline transforms would fight the CSS transition. */
-  (function () {
-    if (!canHover || reduceMotion) return;
-    function splitLetters(el, extraCls) {
-      var nodes = Array.prototype.slice.call(el.childNodes);
-      nodes.forEach(function (node) {
-        if (node.nodeType === 3) {
-          /* Split into WORDS first, then letters inside each word:
-             every word lives in a .word span (white-space:nowrap),
-             so a word can only wrap as a whole — its letters can
-             never split across lines on resize. Spaces stay as
-             bare text nodes between words, which is where wrapping
-             is allowed to happen. */
-          var frag = document.createDocumentFragment();
-          node.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) {
-              frag.appendChild(document.createTextNode(part));
-              return;
-            }
-            var w = document.createElement('span');
-            w.className = 'word';
-            part.split('').forEach(function (ch) {
-              var sp = document.createElement('span');
-              sp.className = 'ltr' + (extraCls ? ' ' + extraCls : '');
-              sp.textContent = ch;
-              w.appendChild(sp);
-            });
-            frag.appendChild(w);
-          });
-          el.replaceChild(frag, node);
-        } else if (node.nodeType === 1) {
-          if (node.classList.contains('w-word')) return; /* pin-head word reveal owns these */
-          var cls = extraCls || '';
-          if (node.classList.contains('out')) cls = (cls ? cls + ' ' : '') + 'out';
-          splitLetters(node, cls);
-        }
-      });
-    }
-    function armWave(el, paletteCls) {
-      splitLetters(el, '');
-      var letters = el.querySelectorAll('.ltr');
-      if (!letters.length) return;
-      var timers = [];
-      function clearTimers() { timers.forEach(clearTimeout); timers = []; }
-      el.addEventListener('mouseenter', function () {
-        clearTimers();
-        letters.forEach(function (ltr, i) {
-          timers.push(setTimeout(function () {
-            ltr.classList.add('lit');
-            var c = paletteCls[i % 3];
-            if (c) ltr.classList.add(c);
-          }, i * 55));
-        });
-      });
-      el.addEventListener('mouseleave', function () {
-        clearTimers();
-        letters.forEach(function (ltr, i) {
-          timers.push(setTimeout(function () {
-            ltr.classList.remove('lit', 'c-gold', 'c-white', 'c-ink');
-          }, i * 30));
-        });
-      });
-    }
-    var darkWave = ['', 'c-gold', 'c-white']; /* hero, footer logo: on dark */
-    var lightWave = ['', 'c-gold', 'c-ink']; /* logo, h2s: on light */
-    var h1 = document.querySelector('.hero h1');
-    if (h1) armWave(h1, darkWave);
-    var logo = document.querySelector('.logo .l1');
-    if (logo) armWave(logo, lightWave);
-    var footLogo = document.querySelector('.foot-logo .l1');
-    if (footLogo) armWave(footLogo, darkWave);
-    document.querySelectorAll('h2').forEach(function (h2) {
-      if (h2.closest('.pin-head')) return;
-      armWave(h2, h2.closest('.services, .shine, .cafe') ? darkWave : lightWave);
+  /* 10. Reviews 3D carousel -------------------------------------------- */
+  var ring = $('#ring'), carEl = $('#carousel');
+  if (ring && carEl) {
+    var cards = $$('.rev', ring), N = cards.length, step = 360 / N;
+    var dotsBox = $('#revDots');
+    var rot = 0, targetRot = 0, idx = 0, drag = false, sx = 0, startRot = 0, hover = false;
+    cards.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', 'Review ' + (i + 1));
+      on(b, 'click', function () { go(i); });
+      dotsBox.appendChild(b);
     });
-  })();
+    var dots = $$('button', dotsBox);
+    function go(i) {
+      var diff = ((i - idx) % N + N) % N;
+      if (diff > N / 2) diff -= N;
+      idx = ((i % N) + N) % N;
+      targetRot -= diff * step;
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === idx); });
+    }
+    go(0);
+    on($('#revPrev'), 'click', function () { go(idx - 1); });
+    on($('#revNext'), 'click', function () { go(idx + 1); });
+    on(carEl, 'pointerenter', function () { hover = true; });
+    on(carEl, 'pointerleave', function () { hover = false; });
+    on(carEl, 'pointerdown', function (e) { drag = true; sx = e.clientX; startRot = targetRot; carEl.setPointerCapture(e.pointerId); });
+    on(carEl, 'pointermove', function (e) { if (drag) targetRot = startRot + (e.clientX - sx) * 0.35; });
+    function endDrag() {
+      if (!drag) return;
+      drag = false;
+      var nearest = Math.round(-targetRot / step);
+      targetRot = -nearest * step;
+      idx = ((nearest % N) + N) % N;
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === idx); });
+    }
+    on(carEl, 'pointerup', endDrag);
+    on(carEl, 'pointercancel', endDrag);
+    if (!reduceMotion) setInterval(function () { if (!hover && !drag && !document.hidden) go(idx + 1); }, 5200);
+    (function spin() {
+      rot += (targetRot - rot) * (reduceMotion ? 1 : 0.08);
+      var cur = -rot / step;
+      var spread = Math.min(cards[0].offsetWidth * 0.72, innerWidth * 0.34);
+      cards.forEach(function (c, i) {
+        var off = i - cur;
+        off = ((off % N) + N + N / 2) % N - N / 2;
+        var ab = Math.abs(off);
+        c.style.transform = 'translateX(' + (off * spread) + 'px) translateZ(' + (-ab * 220) + 'px) rotateY(' + (-off * 32) + 'deg)';
+        c.style.opacity = clamp(1 - ab * 0.38, 0, 1);
+        c.style.zIndex = 10 - Math.round(ab * 2);
+        c.style.pointerEvents = ab < 0.5 ? 'auto' : 'none';
+      });
+      requestAnimationFrame(spin);
+    })();
+  }
 
-/* ---- Boot: try the local vendor files first (already in the page);
-     if any failed, try the CDN once, then run with what's available. -- */
-  ensureLibraries().then(initMotion);
+  /* 11. Booking wizard -------------------------------------------------- */
+  var form = $('#booking-form');
+  var LABELS = {
+    'foam-wash': 'Premium Foam Wash & Car Spa', 'ppf': 'Paint Protection Film (PPF)',
+    'ceramic-coating': 'Ceramic Coating', 'graphene-coating': 'Graphene Coating',
+    'interior-detailing': 'Interior Detailing & Dry Cleaning', 'paint-correction': 'Rubbing, Polishing & Paint Correction',
+    'complete-makeover': 'Complete Car Makeover Package', 'home-office-cleaning': 'Home / Office Deep Cleaning',
+    'house-deep-cleaning': 'House Deep Cleaning', 'sofa-dry-cleaning': 'Sofa Dry Cleaning',
+    'furniture-dry-cleaning': 'Furniture Dry Cleaning', 'office-deep-cleaning': 'Office Deep Cleaning',
+    'disinfection-sanitisation': 'Disinfection & Sanitisation', 'pest-control': 'Pest Control Services'
+  };
+  var HOME_SUBS = ['house-deep-cleaning', 'sofa-dry-cleaning', 'furniture-dry-cleaning', 'office-deep-cleaning', 'disinfection-sanitisation', 'pest-control'];
+  var wz = { step: 1 };
+  if (form) {
+    var panes = $$('.wz-pane', form), dotsW = $$('.wz-dot', form), line = $('#wzLine');
+    var btnNext = $('#wzNext'), btnBack = $('#wzBack'), btnSubmit = $('#booking-submit');
+    var status = $('#form-status'), detail = $('#service_detail');
+
+    /* Date strip: next 14 days. */
+    var strip = $('#dateStrip'), dateInput = $('#preferred_date');
+    var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(); d.setDate(d.getDate() + i);
+      var lab = document.createElement('label');
+      var top = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : DAYS[d.getDay()];
+      lab.innerHTML = '<input type="radio" name="date_pick" value="' + iso(d) + '"><span><small>' + top + '</small><b>' + d.getDate() + '</b><em>' + MONTHS[d.getMonth()] + '</em></span>';
+      strip.appendChild(lab);
+    }
+    on(strip, 'change', function (e) { dateInput.value = e.target.value; });
+
+    /* Doorstep shows the address field. */
+    $$('input[name="location"]', form).forEach(function (r) {
+      on(r, 'change', function () { $('#addrField').hidden = form.location.value !== 'doorstep'; });
+    });
+
+    function val(name) { var el = form.querySelector('[name="' + name + '"]:checked') || form.querySelector('[name="' + name + '"]'); return el ? (el.type === 'radio' && !el.checked ? '' : el.value.trim()) : ''; }
+    function isHome() { var s = val('service'); return s === 'home-office-cleaning'; }
+    function stepFlow() { return isHome() ? [1, 3, 4] : [1, 2, 3, 4]; }
+
+    function flag(msg, el) {
+      status.className = 'form-status';
+      status.textContent = msg;
+      if (el) {
+        el.classList && el.classList.add('is-bad');
+        setTimeout(function () { el.classList && el.classList.remove('is-bad'); }, 600);
+        if (el.focus) el.focus({ preventScroll: true });
+      }
+      if (motion) gsap.fromTo(status, { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1,0.3)' });
+      return false;
+    }
+    function validate(s) {
+      status.textContent = '';
+      if (s === 1 && !val('service')) return flag('Pick a service to continue.');
+      if (s === 2 && !val('vehicle_type')) return flag('Choose your car type.');
+      if (s === 3) {
+        if (!dateInput.value) return flag('Pick a date.');
+        if (!val('time_slot')) return flag('Pick a time of day.');
+        if (val('location') === 'doorstep' && $('#address').value.trim().length < 3) return flag('Add your address or area for doorstep service.', $('#address'));
+      }
+      if (s === 4) {
+        var n = $('#customer_name'), p = $('#phone');
+        if (n.value.trim().length < 2) return flag('Please add your name.', n);
+        var digits = p.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+        if (digits.length !== 10) return flag('Please enter a 10-digit mobile number.', p);
+      }
+      return true;
+    }
+    function serviceLabel() {
+      var s = val('service');
+      var dtl = detail.value;
+      return s === 'home-office-cleaning' && dtl ? LABELS[dtl] : LABELS[s] || s;
+    }
+    function prettyDate(v) {
+      if (!v) return '';
+      var p = v.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      return DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    }
+    function buildSummary() {
+      var rows = [['Service', serviceLabel()]];
+      if (!isHome()) rows.push(['Vehicle', [val('vehicle_type'), $('#car_model').value.trim()].filter(Boolean).join(' · ')]);
+      rows.push(['When', prettyDate(dateInput.value) + ' · ' + val('time_slot')]);
+      rows.push(['Where', val('location') === 'doorstep' ? 'Doorstep — ' + $('#address').value.trim() : 'At the studio (CR Park)']);
+      $('#summary').innerHTML = rows.map(function (r) {
+        return '<dt>' + r[0] + '</dt><dd>' + r[1].replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }) + '</dd>';
+      }).join('');
+    }
+    function show(s, back) {
+      wz.step = s;
+      var flow = stepFlow(), pos = flow.indexOf(s);
+      panes.forEach(function (p) {
+        var on_ = +p.getAttribute('data-step') === s;
+        p.classList.toggle('is-on', on_);
+        p.classList.toggle('is-back', on_ && !!back);
+      });
+      dotsW.forEach(function (d, k) {
+        var n = k + 1;
+        d.classList.toggle('is-on', n === s);
+        d.classList.toggle('is-done', n < s && (flow.indexOf(n) > -1));
+        d.style.opacity = flow.indexOf(n) > -1 ? '' : '.35';
+      });
+      if (line) line.style.width = (pos / (flow.length - 1)) * 100 + '%';
+      btnBack.hidden = pos === 0;
+      var last = pos === flow.length - 1;
+      btnNext.hidden = last;
+      btnSubmit.hidden = !last;
+      if (last) buildSummary();
+    }
+    function next() {
+      if (!validate(wz.step)) return;
+      var flow = stepFlow(), pos = flow.indexOf(wz.step);
+      if (pos < flow.length - 1) show(flow[pos + 1]);
+    }
+    function back() {
+      var flow = stepFlow(), pos = flow.indexOf(wz.step);
+      if (pos > 0) show(flow[pos - 1], true);
+      status.textContent = '';
+    }
+    on(btnNext, 'click', next);
+    on(btnBack, 'click', back);
+    /* Auto-advance after choosing a service / vehicle (feels instant). */
+    on($('#serviceOpts'), 'change', function () { if (val('service') !== 'home-office-cleaning') detail.value = ''; setTimeout(next, 260); });
+    on($('#vehicleOpts'), 'change', function () { if ($('#car_model').value.trim() === '') $('#car_model').focus({ preventScroll: true }); });
+    on(form, 'keydown', function (e) {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT' && btnSubmit.hidden) { e.preventDefault(); next(); }
+    });
+
+    function waMessage() {
+      var lines = ['Hi ShineCars! I would like to book:', '', '• Service: ' + serviceLabel()];
+      if (!isHome()) {
+        lines.push('• Vehicle: ' + val('vehicle_type') + ($('#car_model').value.trim() ? ' — ' + $('#car_model').value.trim() : ''));
+      }
+      lines.push('• Date: ' + prettyDate(dateInput.value));
+      lines.push('• Time: ' + val('time_slot'));
+      lines.push('• Where: ' + (val('location') === 'doorstep' ? 'Doorstep — ' + $('#address').value.trim() : 'At the studio (CR Park)'));
+      lines.push('• Name: ' + $('#customer_name').value.trim());
+      lines.push('• Phone: ' + $('#phone').value.trim());
+      lines.push('', 'Please confirm my slot. Thanks!');
+      return lines.join('\n');
+    }
+    function openWA() {
+      window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(waMessage()), '_blank', 'noopener');
+    }
+    var sending = false;
+    on(form, 'submit', function (e) {
+      e.preventDefault();
+      if (sending || !validate(4)) return;
+      sending = true;
+      var backend = (form.getAttribute('data-backend-url') || '').trim();
+      var done = function (msg) {
+        status.className = 'form-status ok';
+        status.textContent = msg;
+        sending = false;
+        if (motion) gsap.fromTo(btnSubmit, { scale: 0.92 }, { scale: 1, duration: 0.8, ease: 'elastic.out(1,0.4)' });
+      };
+      if (!backend) { openWA(); done('✓ WhatsApp opened with your booking — just hit send!'); return; }
+      var payload = {
+        customer_name: $('#customer_name').value.trim(), car_model: $('#car_model').value.trim() || val('vehicle_type') || 'N/A',
+        service: val('service'), service_detail: detail.value, preferred_date: dateInput.value, location: val('location'),
+        phone: $('#phone').value.trim(), vehicle_type: val('vehicle_type'), time_slot: val('time_slot'),
+        address: $('#address').value.trim(), source: 'website-booking', submitted_at: new Date().toISOString()
+      };
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+      fetch(backend, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.message || 'fail'); return j; }); })
+        .then(function () { clearTimeout(to); done('✓ Booking sent — we will confirm on WhatsApp shortly.'); })
+        .catch(function () { clearTimeout(to); openWA(); done('✓ Opened WhatsApp with your booking — just hit send!'); });
+    });
+    wz.show = show; wz.next = next;
+    show(1);
+  }
+
+  /* 12. Quick-book from service cards ---------------------------------- */
+  function quickBook(service) {
+    if (!form) return;
+    var radioVal = HOME_SUBS.indexOf(service) > -1 ? 'home-office-cleaning' : service;
+    var r = form.querySelector('input[name="service"][value="' + radioVal + '"]');
+    if (r) r.checked = true;
+    $('#service_detail').value = radioVal === 'home-office-cleaning' ? service : '';
+    $('#form-status').textContent = '';
+    wz.show(1);
+    wz.next();
+    scrollToEl($('#book'), -40);
+  }
+  $$('[data-book]').forEach(function (b) {
+    on(b, 'click', function (e) { e.stopPropagation(); quickBook(b.getAttribute('data-book')); });
+  });
+  $$('.card3d, .mini').forEach(function (c) {
+    on(c, 'click', function () { quickBook(c.getAttribute('data-service')); });
+  });
+
+  /* 13. Mobile quickbar -------------------------------------------------- */
+  var qb = $('.quickbar'), heroEl = $('.hero'), bookEl = $('#book');
+  if (qb) {
+    var qbUpdate = function () {
+      var past = window.scrollY > heroEl.offsetHeight * 0.6;
+      var br = bookEl.getBoundingClientRect();
+      var inBook = br.top < innerHeight * 0.8 && br.bottom > innerHeight * 0.2;
+      qb.classList.toggle('show', past && !inBook);
+    };
+    on(window, 'scroll', qbUpdate, { passive: true });
+    qbUpdate();
+  }
+
+  /* 14. Magnetic buttons ------------------------------------------------- */
+  if (motion && canHover) {
+    $$('.btn, .round, .sw').forEach(function (b) {
+      var xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' });
+      var yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3' });
+      on(b, 'pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        xTo((e.clientX - r.left - r.width / 2) * 0.25);
+        yTo((e.clientY - r.top - r.height / 2) * 0.35);
+      });
+      on(b, 'pointerleave', function () { xTo(0); yTo(0); });
+    });
+  }
 })();

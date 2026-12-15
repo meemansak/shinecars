@@ -42,40 +42,33 @@ Images are the same photos as the original single-file site, extracted
 from it (8 unique files, ~1.6 MB total) and referenced by relative path.
 No base64 images remain in `index.html`.
 
+## 2026-12 redesign (dark cinematic + 3D)
+
+- **Hero:** interactive 3D studio car (`assets/js/scene3d.js`, Three.js r170
+  local copy in `assets/js/vendor/three.module.min.js` + `RoomEnvironment.js`).
+  Drag to spin, pick a paint colour and finish (Ceramic / Graphene / Matte PPF /
+  Before wash) in the configurator. No WebGL → falls back to the hero photo.
+- **Motion:** GSAP + ScrollTrigger + Lenis smooth scroll — word-by-word 3D
+  heading reveals, 3D tilt + glare service cards, pinned horizontal process
+  with rotating cards, auto-demo before/after slider, 3D coverflow reviews,
+  custom cursor, preloader, magnetic buttons. Everything respects
+  `prefers-reduced-motion`; content is never hidden without JS.
+- **Booking wizard** (`#booking-form`): 4 steps — service → vehicle type &
+  model → date strip, time slot, studio/doorstep (+address) → name & phone →
+  summary → WhatsApp. Home/office services skip the vehicle step. Every
+  service card's "Book" button pre-fills the wizard.
+- **Mobile:** sticky quick-action bar (Call · Book now · WhatsApp).
+
 ## Libraries
 
-| Library | Version | File | Purpose |
-|---|---|---|---|
-| GSAP | 3.13.0 | `assets/js/vendor/gsap.min.js` | Scroll reveals, counters, parallax, tilt, magnetic buttons |
-| GSAP ScrollTrigger | 3.13.0 | `assets/js/vendor/ScrollTrigger.min.js` | Scroll-driven animations, pinned journey |
-| Lenis | 1.3.4 | `assets/js/vendor/lenis.min.js` | Smooth scrolling + smooth anchor jumps |
-
-Vendor files are stored **locally**, so the site works even if a CDN is
-unreachable. If a local file ever fails to load, `main.js` tries the same
-version from jsDelivr once, then falls back to native scrolling and the
-original scroll handlers — content is never hidden and the page never
-breaks.
-
-## Typography (luxury system)
-
-Loaded from Google Fonts with `preconnect` and `display=swap`,
-with serif / sans fallbacks in the `--font-*` variables in
-`assets/css/style.css`:
-
-| Role | Font | Why |
+| Library | Version | File |
 |---|---|---|
-| Big headlines, hero, logo, all section/service/step titles | **Bodoni Moda** 400/500/600 (opsz 6–96) | Didone high-fashion display face — Vogue / luxury-house register, uppercase with generous letter-spacing, sharp thick-thin contrast at large sizes |
-| Accent words & quotes only | **Bodoni Moda** italic 400/500 | High-contrast serif italic for the accent phrase ("step by step", cafe headline) and the visitor quote — never a headline face any more |
-| Eyebrow labels, nav, small caps, marquee | **Manrope** 500/600/700 | Clean geometric sans, uppercase with 0.18–0.28em letter-spacing |
-| Body, buttons, UI, forms | **Manrope** 300/400/500/600 | Clean, modern, premium-feeling sans; wide tracking reads as luxury |
-| Tiny notes only | **Manrope** | Used just for `.form-note` / `.shine-note` |
+| Three.js | 0.170.0 | `assets/js/vendor/three.module.min.js` (+ `RoomEnvironment.js`) |
+| GSAP + ScrollTrigger | 3.13.0 | `assets/js/vendor/gsap.min.js`, `ScrollTrigger.min.js` |
+| Lenis | 1.3.4 | `assets/js/vendor/lenis.min.js` |
 
-The luxury feel also comes from the gold accent (`--gold: #c98a2d`,
-used for eyebrows on light sections), generous letter-spacing and
-thin weights — not from changing the brand colours, which stay
-orange `#f45d12`, deep navy `#0b1c24` and warm paper `#f7f3ec`.
-To change a font, swap the Google Fonts link in `index.html` and
-the matching `--font-*` variable in `style.css`.
+Fonts (Google Fonts): **Archivo** (wide display), **Inter Tight** (body/UI),
+**Bodoni Moda italic** (accent words only).
 
 ## Booking backend (optional)
 

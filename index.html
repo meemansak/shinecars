@@ -3,517 +3,478 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
-<meta name="description" content="ShineCars — Delhi NCR's car detailing specialist since 2014. PPF, ceramic & graphene coating, premium foam wash and interior detailing at CR Park, plus Kafe ShineCars next door. Call +91-9811924347." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#08090b" />
+<meta name="description" content="ShineCars — Delhi NCR's car detailing specialist since 2014. PPF, ceramic & graphene coating, premium foam wash and interior detailing at CR Park, plus Kafe ShineCars next door. Book in 60 seconds or call +91-9811924347." />
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
 <title>ShineCars — Car Detailing Specialist, Delhi NCR | PPF, Ceramic, Graphene & Kafe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<!-- Luxury type system: Bodoni Moda (Didone high-fashion display,
-     headlines, logo, italics for accent words and quotes),
-     Manrope (eyebrows/nav, body/UI, tiny notes). display=swap. -->
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<!-- All custom styles live in assets/css/style.css -->
-<link rel="stylesheet" href="assets/css/style.css?v=20261110g" />
-
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter+Tight:wght@400;500;600;700&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400;1,6..96,500&display=swap" rel="stylesheet" />
+<link rel="preload" as="image" href="assets/images/hero-foam.jpg" />
+<link rel="stylesheet" href="assets/css/style.css?v=20261215a" />
 </head>
 <body>
 
-<!-- Cursor trail canvas: fixed overlay, pointer-events:none, drawn
-     by main.js section 14 as a fine fading gold thread. Hover
-     devices only; hidden when reduced motion is preferred
-     (see style.css). -->
-<canvas id="trailCanvas" aria-hidden="true"></canvas>
-
-<div class="topbar">
-  <div class="wrap">
-    <a href="tel:+919811924347">◆ Phone: +91-98119 24347</a>
-    <div class="tb-right">
-      <span>Delhi • Gurugram • Noida • Faridabad • Ghaziabad</span>
-      <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">@shinecars_ncr</a>
-    </div>
+<!-- Preloader -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-in">
+    <div class="loader-logo">SHINE<em>CARS</em></div>
+    <div class="loader-bar"><i id="loaderBar"></i></div>
+    <div class="loader-num"><span id="loaderNum">0</span>%</div>
   </div>
 </div>
 
-<header class="nav">
+<!-- Custom cursor (hover devices only) -->
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<!-- Scroll progress -->
+<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
+
+<header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="logo" href="#home" aria-label="ShineCars home">
       <span class="l1">SHINE<em>CARS</em></span>
-      <span class="l2">Your Car Detailing Specialist</span>
+      <span class="l2">Detailing studio · since 2014</span>
     </a>
     <nav class="links" id="navLinks" aria-label="Main">
-      <a href="#home" class="active">Home</a>
-      <a href="#about">About Us</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
-      <a href="#cafe" class="kafe-link">Kafe ShineCars</a>
+      <a href="#shine">Results</a>
+      <a href="#cafe" class="kafe-link">Kafe</a>
       <a href="#reviews">Reviews</a>
-      <a href="#book">Contact</a>
+      <a href="#visit">Visit</a>
     </nav>
     <div class="nav-cta">
-      <a class="btn btn-orange btn-sm" href="#book">Book a Detail ↗</a>
-      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
+      <a class="nav-phone" href="tel:+919811924347" aria-label="Call ShineCars">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="currentColor"/></svg>
+        <span>98119 24347</span>
+      </a>
+      <a class="btn btn-orange btn-sm" href="#book" data-cursor="Book">Book now</a>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
 </header>
 
-<!-- HERO -->
-<section class="hero hero--flush" id="home">
-  <div class="hero-bg"><img id="heroImg" src="assets/images/hero-foam.jpg" alt="Black car covered in thick white foam during a premium foam wash" /><div class="hero-shade"></div></div>
+<main>
+<!-- HERO with 3D car -->
+<section class="hero" id="home">
+  <div class="hero-stage" id="heroStage" data-cursor="Drag">
+    <img class="hero-fallback" src="assets/images/hero-foam.jpg" alt="" aria-hidden="true" />
+    <canvas id="car3d" aria-label="Interactive 3D car — drag to spin, pick a finish below"></canvas>
+    <div class="hero-vignette"></div>
+  </div>
+
   <div class="wrap hero-in">
-    <div class="hero-grid">
-      <div>
-        <span class="mono">◆ Detailing studio · CR Park, Delhi NCR · Since 2014</span>
-        <h1>The best car cleaning services in <span class="out">Delhi–NCR</span></h1>
-        <p class="lede">ShineCars is the pioneer of premium, hassle-free car cleaning — at our Delhi NCR workshop and at your doorstep, at a fair price. Drop your car, grab a meal at Kafe ShineCars next door, and drive out in a car that looks brand new.</p>
-        <a class="hero-phone" href="tel:+919811924347"><span class="ic">◆</span> +91-98119 24347</a>
-        <div class="hero-ctas">
-          <a class="btn btn-orange" href="#book">Book Your Makeover ↗</a>
-          <a class="btn btn-ghost" href="#services">Explore Services</a>
-          <a class="btn btn-ghost" href="#cafe">Visit the Kafe ↓</a>
-        </div>
-      </div>
-      <div class="hero-card">
-        <div class="tilt" data-tilt>
-          <img src="assets/images/foam-sedan.jpg" alt="Luxury sedan covered in rich foam during a ShineCars foam wash" />
-          <div class="cap"><span><b>Signature Foam Bath</b> · pH-safe, swirl-free</span><span class="mono text-orange2">Most booked</span></div>
-        </div>
+    <div class="hero-copy">
+      <span class="eyebrow"><i class="pulse"></i> CR Park, Delhi NCR · Open 7 days</span>
+      <h1 class="hero-title" aria-label="Your car, but brand new again.">
+        <span class="line"><span class="split">Your car,</span></span>
+        <span class="line"><span class="split">but <em class="serif">brand new</em></span></span>
+        <span class="line"><span class="split">again.</span></span>
+      </h1>
+      <p class="lede">PPF, ceramic &amp; graphene coatings, foam spa and interior detailing — done by trained specialists at our studio or at your doorstep. Grab a meal at Kafe ShineCars while we work.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-orange btn-lg" href="#book" data-cursor="Book">Book in 60 seconds <span class="arr">→</span></a>
+        <a class="btn btn-glass btn-lg" href="https://wa.me/919811924347?text=Hi%20ShineCars!%20I%20want%20to%20book%20a%20car%20detailing%20service." target="_blank" rel="noopener">
+          <svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><use href="#wa"/></svg> WhatsApp us
+        </a>
       </div>
     </div>
-    <div class="stats">
-      <div class="wrap stats-wrap--flush">
-        <div class="stat"><div class="n"><span data-count="12">12</span><span>+</span></div><div class="t">Years of shine, since 2014</div></div>
-        <div class="stat"><div class="n"><span data-count="5">5</span></div><div class="t">NCR cities served — Delhi, Gurugram, Noida, Faridabad, Ghaziabad</div></div>
-        <div class="stat"><div class="n"><span data-count="100">100</span><span>%</span></div><div class="t">Satisfaction guaranteed on every job</div></div>
-        <div class="stat"><div class="n">24<span>/7</span></div><div class="t">Online support for bookings &amp; queries</div></div>
+
+    <!-- Paint configurator for the 3D car -->
+    <div class="configurator" id="configurator">
+      <div class="cfg-head">
+        <span class="eyebrow">Try a finish</span>
+        <span class="cfg-hint">Drag the car to spin it</span>
+      </div>
+      <div class="swatches" role="radiogroup" aria-label="Car paint colour">
+        <button class="sw is-on" role="radio" aria-checked="true" data-color="#0c0d10" style="--c:#0c0d10" aria-label="Obsidian black"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#f45d12" style="--c:#f45d12" aria-label="ShineCars orange"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#e9e7e2" style="--c:#e9e7e2" aria-label="Pearl white"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#9c0f1a" style="--c:#9c0f1a" aria-label="Racing red"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#12305c" style="--c:#12305c" aria-label="Midnight blue"></button>
+        <button class="sw" role="radio" aria-checked="false" data-color="#4a5057" style="--c:#4a5057" aria-label="Graphite grey"></button>
+      </div>
+      <div class="finish" role="radiogroup" aria-label="Protection finish">
+        <button class="fin is-on" data-finish="ceramic" role="radio" aria-checked="true">Ceramic gloss</button>
+        <button class="fin" data-finish="graphene" role="radio" aria-checked="false">Graphene</button>
+        <button class="fin" data-finish="matte" role="radio" aria-checked="false">Matte PPF</button>
+        <button class="fin" data-finish="dull" role="radio" aria-checked="false">Before wash</button>
       </div>
     </div>
+  </div>
+
+  <div class="hero-foot wrap">
+    <div class="stat"><b><span data-count="12">12</span>+</b><span>Years of shine</span></div>
+    <div class="stat"><b><span data-count="5">5</span></b><span>NCR cities served</span></div>
+    <div class="stat"><b><span data-count="100">100</span>%</b><span>Satisfaction promise</span></div>
+    <div class="stat"><b>24/7</b><span>Online support</span></div>
+    <a class="scroll-hint" href="#services" aria-label="Scroll to services"><i></i></a>
   </div>
 </section>
 
 <div class="marquee" aria-hidden="true">
   <div class="mq-track" id="mqTrack">
-    <span>Paint Protection Film <i>✦</i></span><span>Ceramic Coating <i>✦</i></span><span>Graphene Coating <i>✦</i></span><span>Premium Foam Wash <i>✦</i></span><span>Interior Detailing <i>✦</i></span><span>Paint Correction <i>✦</i></span><span>Kafe ShineCars <i>✦</i></span>
+    <span>Paint Protection Film</span><i>✦</i><span>Ceramic Coating</span><i>✦</i><span>Graphene Coating</span><i>✦</i><span>Premium Foam Wash</span><i>✦</i><span>Interior Detailing</span><i>✦</i><span>Paint Correction</span><i>✦</i><span>Kafe ShineCars</span><i>✦</i>
   </div>
 </div>
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="wrap about-grid">
-    <div class="collage reveal">
-      <img class="main-img" src="assets/images/interior-leather.jpg" alt="Detailer hand-cleaning tan leather car seats during interior detailing" />
-      <img class="float-img" src="assets/images/polishing-gloss.jpg" alt="Machine polishing a glossy car panel to a mirror finish" />
-      <div class="badge"><small>Est. 2014</small>12+ Years of Trust</div>
-    </div>
-    <div class="reveal">
-      <span class="mono text-orange">About ShineCars</span>
-      <h2 class="title-about">Our promise is to deliver only the best services</h2>
-      <p class="text-muted">Since 2014, ShineCars has delivered professional deep-cleaning across Delhi NCR — for cars, homes, furniture and offices. No more hunting for a cleaning service: visit our workshop in South Delhi, or we come to your doorstep and do the best job, every single time.</p>
-      <p class="text-muted">Our team is trained, sincere and certified by industry experts from hotel management and housekeeping — the reason we rank among the leading professional cleaning providers in Gurgaon and Delhi NCR, rated consistently by clients who come back, service after service.</p>
-      <div class="checks">
-        <div class="check"><span class="tick">✓</span> 100% Satisfaction Guaranteed</div>
-        <div class="check"><span class="tick">✓</span> Quality Instruments &amp; Products</div>
-        <div class="check"><span class="tick">✓</span> Expert Cleaning Team</div>
-        <div class="check"><span class="tick">✓</span> 24/7 Online Support</div>
-      </div>
-      <div class="btn-row">
-        <a class="btn btn-ink btn--spaced" href="tel:+919811924347">Ask on Call — +91-98119 24347</a>
-        <a class="btn btn-ink" href="#services">Discover More ↗</a>
-        <a class="btn btn-outline" href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">See Our Work on Instagram</a>
-      </div>
-    </div>
-  </div>
-</section>
 
 <!-- SERVICES -->
 <section class="services" id="services">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">Our Services</span>
-      <h2>Professional cleaning &amp; detailing services</h2>
-      <p>From a signature foam bath to multi-year paint protection — every service is done by trained specialists, checked panel by panel, and handed back only when it truly shines.</p>
+    <div class="sec-head">
+      <span class="eyebrow">01 — Services</span>
+      <h2 class="reveal-words">Pick what your car <em class="serif">needs</em>.</h2>
+      <p class="reveal">Tap any service to start your booking — it's pre-filled for you.</p>
     </div>
-    <div class="svc-list">
-      <article class="svc reveal">
-        <div class="num">01</div>
-        <div>
-          <h3>Paint Protection Film (PPF)</h3>
-          <p>An invisible armour for your paint. Our precision-cut PPF guards against stone chips, scratches, swirl marks and Delhi's harsh sun — keeping factory paint flawless for years.</p>
-          <div class="tags"><span>Self-healing film</span><span>Chip &amp; scratch guard</span><span>Precision cut</span></div>
-          <a class="book-link" href="#book" data-service="Paint Protection Film (PPF)">Book PPF ↗</a>
+
+    <div class="tabs" role="tablist" aria-label="Service categories">
+      <button class="tab is-on" role="tab" aria-selected="true" data-tab="car">Car detailing</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="home">Home &amp; office</button>
+      <span class="tab-ink" aria-hidden="true"></span>
+    </div>
+
+    <div class="svc-grid" data-panel="car">
+      <article class="card3d" data-service="ppf">
+        <div class="card3d-in">
+          <div class="card-media"><img src="assets/images/ppf-application.jpg" alt="Technician applying clear paint protection film to a white car" loading="lazy" /></div>
+          <div class="card-body">
+            <span class="card-num">01</span>
+            <h3>Paint Protection Film</h3>
+            <p>Invisible, self-healing armour against stone chips, scratches, swirls and Delhi's harsh sun.</p>
+            <div class="tags"><span>Self-healing</span><span>Chip guard</span><span>Precision cut</span></div>
+            <button class="card-cta" type="button" data-book="ppf">Book PPF <span>→</span></button>
+          </div>
+          <i class="glare" aria-hidden="true"></i>
         </div>
-        <div class="svc-img"><div class="tilt" data-tilt><img src="assets/images/ppf-application.jpg" alt="Technician applying clear paint protection film to a white car" /></div></div>
       </article>
-      <article class="svc reveal">
-        <div class="num">02</div>
-        <div>
-          <h3>Ceramic Coating Services</h3>
-          <p>Transform your vehicle with a brilliant, glossy finish that deepens colour and clarity. Our ceramic coatings give your car a sleek, mirror-like shine that turns heads and makes it stand out on the road.</p>
-          <div class="tags"><span>Mirror gloss</span><span>UV protection</span><span>Hydrophobic</span></div>
-          <a class="book-link" href="#book" data-service="Ceramic Coating">Book Ceramic ↗</a>
+      <article class="card3d" data-service="ceramic-coating">
+        <div class="card3d-in">
+          <div class="card-media"><img src="assets/images/ceramic-coating.jpg" alt="Applying ceramic coating by hand on a glossy black car bonnet" loading="lazy" /></div>
+          <div class="card-body">
+            <span class="card-num">02</span>
+            <h3>Ceramic Coating</h3>
+            <p>A brilliant, mirror-like gloss that deepens colour and clarity — UV protected and hydrophobic.</p>
+            <div class="tags"><span>Mirror gloss</span><span>UV guard</span><span>Hydrophobic</span></div>
+            <button class="card-cta" type="button" data-book="ceramic-coating">Book Ceramic <span>→</span></button>
+          </div>
+          <i class="glare" aria-hidden="true"></i>
         </div>
-        <div class="svc-img"><div class="tilt" data-tilt><img src="assets/images/ceramic-coating.jpg" alt="Applying ceramic coating by hand on a glossy black car bonnet" /></div></div>
       </article>
-      <article class="svc reveal">
-        <div class="num">03</div>
-        <div>
-          <h3>Graphene Coating Services</h3>
-          <p>Experience the power of graphene's hydrophobic qualities. Water and dirt bead straight off, cleaning becomes easier, water spots reduce — and your car needs far fewer washes to stay gleaming.</p>
-          <div class="tags"><span>Next-gen graphene</span><span>Anti water-spot</span><span>Long-lasting</span></div>
-          <a class="book-link" href="#book" data-service="Graphene Coating">Book Graphene ↗</a>
+      <article class="card3d" data-service="graphene-coating">
+        <div class="card3d-in">
+          <div class="card-media"><img src="assets/images/polishing-gloss.jpg" alt="Polishing a deep blue car to a high-gloss finish" loading="lazy" /></div>
+          <div class="card-body">
+            <span class="card-num">03</span>
+            <h3>Graphene Coating</h3>
+            <p>Water and dirt bead straight off. Fewer water spots, easier cleaning, far fewer washes.</p>
+            <div class="tags"><span>Next-gen</span><span>Anti water-spot</span><span>Long-lasting</span></div>
+            <button class="card-cta" type="button" data-book="graphene-coating">Book Graphene <span>→</span></button>
+          </div>
+          <i class="glare" aria-hidden="true"></i>
         </div>
-        <div class="svc-img"><div class="tilt" data-tilt><img src="assets/images/polishing-gloss.jpg" alt="Polishing a deep blue car to a high-gloss graphene-ready finish" /></div></div>
       </article>
-      <article class="svc reveal">
-        <div class="num">04</div>
-        <div>
-          <h3>Premium Foam Wash &amp; Car Spa</h3>
-          <p>Our signature thick-foam bath lifts dirt without touching the paint, followed by a careful hand wash, clay treatment, wheel &amp; tyre care and a streak-free glass finish. The classic ShineCars spa day for your car.</p>
-          <div class="tags"><span>pH-neutral foam</span><span>Hand wash</span><span>Wheels &amp; glass</span></div>
-          <a class="book-link" href="#book" data-service="Premium Foam Wash & Car Spa">Book Foam Wash ↗</a>
+      <article class="card3d" data-service="foam-wash">
+        <div class="card3d-in">
+          <div class="card-media"><img src="assets/images/foam-sedan.jpg" alt="Car drenched in thick white foam during a premium foam wash" loading="lazy" /></div>
+          <div class="card-body">
+            <span class="card-num">04</span>
+            <h3>Foam Wash &amp; Car Spa</h3>
+            <p>Thick pH-neutral foam, careful hand wash, clay treatment, wheels, tyres and streak-free glass.</p>
+            <div class="tags"><span>Most booked</span><span>Hand wash</span><span>Wheels &amp; glass</span></div>
+            <button class="card-cta" type="button" data-book="foam-wash">Book Foam Wash <span>→</span></button>
+          </div>
+          <i class="glare" aria-hidden="true"></i>
         </div>
-        <div class="svc-img"><div class="tilt" data-tilt><img src="assets/images/foam-sedan.jpg" alt="Car drenched in thick white foam during a premium foam wash" /></div></div>
       </article>
-      <article class="svc reveal">
-        <div class="num">05</div>
-        <div>
-          <h3>Interior Detailing &amp; Dry Cleaning</h3>
-          <p>Deep vacuuming, seat &amp; leather conditioning, carpet shampooing, dashboard care and full sanitisation. Stains, odours and allergens out — that fresh, new-car cabin feeling back.</p>
-          <div class="tags"><span>Leather care</span><span>Seat dry-clean</span><span>Sanitised cabin</span></div>
-          <a class="book-link" href="#book" data-service="Interior Detailing & Dry Cleaning">Book Interior ↗</a>
+      <article class="card3d" data-service="interior-detailing">
+        <div class="card3d-in">
+          <div class="card-media"><img src="assets/images/interior-leather.jpg" alt="Gloved hands deep-cleaning premium leather car seats" loading="lazy" /></div>
+          <div class="card-body">
+            <span class="card-num">05</span>
+            <h3>Interior Detailing</h3>
+            <p>Deep vacuum, leather conditioning, carpet shampoo, dashboard care and full sanitisation.</p>
+            <div class="tags"><span>Leather care</span><span>Dry-clean</span><span>Sanitised</span></div>
+            <button class="card-cta" type="button" data-book="interior-detailing">Book Interior <span>→</span></button>
+          </div>
+          <i class="glare" aria-hidden="true"></i>
         </div>
-        <div class="svc-img"><div class="tilt" data-tilt><img src="assets/images/interior-leather.jpg" alt="Gloved hands deep-cleaning premium leather car seats" /></div></div>
       </article>
-      <article class="svc reveal">
-        <div class="num">06</div>
-        <div>
-          <h3>Rubbing, Polishing &amp; Paint Correction</h3>
-          <p>Machine polishing that removes swirls, light scratches and oxidation, restoring depth and gloss to tired paint — the essential first step before any coating, and a transformation on its own.</p>
-          <div class="tags"><span>Swirl removal</span><span>Multi-stage polish</span><span>Gloss restore</span></div>
-          <a class="book-link" href="#book" data-service="Rubbing, Polishing & Paint Correction">Book Polishing ↗</a>
+      <article class="card3d" data-service="paint-correction">
+        <div class="card3d-in">
+          <div class="card-media"><img src="assets/images/hero-foam.jpg" alt="Detailer preparing a black car for polishing" loading="lazy" /></div>
+          <div class="card-body">
+            <span class="card-num">06</span>
+            <h3>Polishing &amp; Correction</h3>
+            <p>Machine polishing removes swirls, light scratches and oxidation — restoring real depth and gloss.</p>
+            <div class="tags"><span>Swirl removal</span><span>Multi-stage</span><span>Gloss restore</span></div>
+            <button class="card-cta" type="button" data-book="paint-correction">Book Polishing <span>→</span></button>
+          </div>
+          <i class="glare" aria-hidden="true"></i>
         </div>
-        <div class="svc-img"><div class="tilt" data-tilt><img src="assets/images/hero-foam.jpg" alt="Detailer washing and preparing a black car for polishing" /></div></div>
       </article>
+    </div>
+
+    <div class="svc-grid svc-grid--mini" data-panel="home" hidden>
+      <article class="mini" data-service="house-deep-cleaning"><span class="mini-ic">⌂</span><h3>House Deep Cleaning</h3><p>Kitchens, bathrooms, floors, windows — every corner, top to bottom.</p><button class="card-cta" type="button" data-book="house-deep-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="sofa-dry-cleaning"><span class="mini-ic">◫</span><h3>Sofa Dry Cleaning</h3><p>Fabric &amp; leather sofas — stains, dust and odours lifted, fast-drying.</p><button class="card-cta" type="button" data-book="sofa-dry-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="furniture-dry-cleaning"><span class="mini-ic">▦</span><h3>Furniture Dry Cleaning</h3><p>Chairs, dining sets, beds and wood — refreshed gently and thoroughly.</p><button class="card-cta" type="button" data-book="furniture-dry-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="office-deep-cleaning"><span class="mini-ic">▤</span><h3>Office Deep Cleaning</h3><p>Desks, cabins and common areas — scheduled around your working hours.</p><button class="card-cta" type="button" data-book="office-deep-cleaning">Book <span>→</span></button></article>
+      <article class="mini" data-service="disinfection-sanitisation"><span class="mini-ic">✚</span><h3>Disinfection &amp; Sanitisation</h3><p>For homes, offices and cars — a cleaner, healthier space.</p><button class="card-cta" type="button" data-book="disinfection-sanitisation">Book <span>→</span></button></article>
+      <article class="mini" data-service="pest-control"><span class="mini-ic">◎</span><h3>Pest Control</h3><p>Treatment and prevention that keeps homes and offices pest-free.</p><button class="card-cta" type="button" data-book="pest-control">Book <span>→</span></button></article>
     </div>
   </div>
 </section>
 
-<!-- Scroll cue before the makeover journey (idea borrowed from the
-     Wedditors reference's "SCROLL TO ENTER THE STORY" cue). -->
-<p class="scroll-cue" aria-hidden="true"><span>Scroll &mdash; the makeover unfolds</span><i>&darr;</i></p>
-
-<!-- PROCESS — pinned horizontal scroll -->
-<div class="pin-wrap" id="process">
+<!-- PROCESS — pinned horizontal journey -->
+<section class="pin-wrap" id="process">
   <div class="pin-sticky">
-    <div class="wrap wrap--full">
-      <div class="pin-head">
-        <div>
-          <span class="mono text-orange">How it works</span>
-          <h2 class="word-reveal"><span class="w-word">The</span> <span class="w-word">ShineCars</span> <span class="w-word">makeover,</span> <span class="w-word"><em>step by step</em></span></h2>
-        </div>
-        <p class="pin-head-text">Keep scrolling — watch your car travel through the studio while you relax at the Kafe.</p>
+    <div class="wrap pin-head">
+      <div>
+        <span class="eyebrow">02 — How it works</span>
+        <h2 class="reveal-words">The makeover, <em class="serif">step by step</em>.</h2>
       </div>
-      <div class="pin-track" id="pinTrack">
-        <article class="step dark">
-          <span class="s-num">STEP 01 — DROP &amp; RELAX</span>
-          <h3>Walk in, hand over the keys</h3>
-          <p>Drive into our CR Park studio in South Delhi. We note your car's condition together, you pick your package — then head straight to Kafe ShineCars next door for coffee and a proper meal.</p>
-          <img src="assets/images/cafe-interior.jpg" alt="Warm cafe seating where customers relax during their car detail" />
-        </article>
-        <article class="step">
-          <span class="s-num">STEP 02 — FOAM &amp; DEEP CLEAN</span>
-          <h3>The signature foam bath</h3>
-          <p>Thick pH-neutral foam, a careful hand wash, clay decontamination and a full interior deep-clean. Every vent, stitch and alloy is worked on by hand.</p>
-          <img src="assets/images/foam-sedan.jpg" alt="Foam bath stage of the ShineCars detailing process" />
-        </article>
-        <article class="step">
-          <span class="s-num">STEP 03 — CORRECT &amp; COAT</span>
-          <h3>Polish, protect, perfect</h3>
-          <p>Machine polishing erases swirls and restores gloss. Then your chosen protection goes on — ceramic, graphene or PPF — cured and inspected under studio lighting.</p>
-          <img src="assets/images/ceramic-coating.jpg" alt="Coating application during the correction and protection stage" />
-        </article>
-        <article class="step dark">
-          <span class="s-num">STEP 04 — QC &amp; DRIVE OUT</span>
-          <h3>Checked twice, shines once</h3>
-          <p>A final panel-by-panel quality check, tyre dressing and glass polish. Finish your coffee, collect a car that looks — and smells — brand new.</p>
-          <img src="assets/images/ppf-application.jpg" alt="Final quality check on a freshly protected car" />
-        </article>
-      </div>
-      <div class="progress"><i id="pinProgress"></i></div>
+      <p class="pin-sub">Keep scrolling — your car travels through the studio while you relax at the Kafe.</p>
     </div>
+    <div class="pin-track" id="pinTrack">
+      <article class="step">
+        <img src="assets/images/cafe-interior.jpg" alt="Warm cafe seating where customers relax during their car detail" loading="lazy" />
+        <div class="step-body"><span class="step-n">01</span><h3>Drop &amp; relax</h3><p>Drive into our CR Park studio. We note your car's condition together, you pick the package — then head to Kafe ShineCars for coffee and a proper meal.</p></div>
+      </article>
+      <article class="step">
+        <img src="assets/images/foam-sedan.jpg" alt="Foam bath stage of the ShineCars detailing process" loading="lazy" />
+        <div class="step-body"><span class="step-n">02</span><h3>Foam &amp; deep clean</h3><p>Thick pH-neutral foam, careful hand wash, clay decontamination and a full interior deep-clean. Every vent, stitch and alloy by hand.</p></div>
+      </article>
+      <article class="step">
+        <img src="assets/images/ceramic-coating.jpg" alt="Coating application during the correction and protection stage" loading="lazy" />
+        <div class="step-body"><span class="step-n">03</span><h3>Correct &amp; coat</h3><p>Machine polishing erases swirls. Then ceramic, graphene or PPF goes on — cured and inspected under studio lighting.</p></div>
+      </article>
+      <article class="step">
+        <img src="assets/images/ppf-application.jpg" alt="Final quality check on a freshly protected car" loading="lazy" />
+        <div class="step-body"><span class="step-n">04</span><h3>QC &amp; drive out</h3><p>Panel-by-panel quality check, tyre dressing and glass polish. Finish your coffee, collect a car that looks — and smells — brand new.</p></div>
+      </article>
+    </div>
+    <div class="wrap"><div class="pin-progress"><i id="pinProgress"></i></div></div>
   </div>
-</div>
+</section>
 
-<!-- SHINE SLIDER -->
+<!-- BEFORE / AFTER -->
 <section class="shine" id="shine">
   <div class="wrap">
-    <div class="sec-head reveal sec-head--center">
-      <span class="mono">Drag the shine</span>
-      <h2>From dull drive to head-turner</h2>
-      <p>Slide the handle to feel what a full ShineCars detail does to tired, swirled paint.</p>
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">03 — Drag the shine</span>
+      <h2 class="reveal-words">From dull drive to <em class="serif">head-turner</em>.</h2>
     </div>
-    <div class="ba reveal" id="baBox">
-      <img class="base" src="assets/images/polishing-gloss.jpg" alt="Car paint before detailing, shown dull and desaturated" />
-      <div class="after" id="baAfter"><img src="assets/images/polishing-gloss.jpg" alt="Same car after ShineCars polishing, in full glossy colour" id="baAfterImg" /></div>
-      <span class="tag l">Before</span><span class="tag r">After ShineCars</span>
-      <div class="handle" id="baHandle"></div>
-      <div class="knob" id="baKnob">⇔</div>
-      <input type="range" id="baRange" min="0" max="100" value="55" aria-label="Reveal after detailing result" />
+    <div class="ba reveal" id="baBox" data-cursor="Drag">
+      <img class="ba-base" src="assets/images/polishing-gloss.jpg" alt="Car paint before detailing, shown dull and desaturated" />
+      <div class="ba-after" id="baAfter"><img src="assets/images/polishing-gloss.jpg" alt="Same car after ShineCars polishing, in full glossy colour" /></div>
+      <span class="ba-tag l">Before</span><span class="ba-tag r">After ShineCars</span>
+      <div class="ba-handle" id="baHandle"><span>⟷</span></div>
+      <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Reveal the after-detailing result" />
     </div>
-    <p class="shine-note">Illustrative slider using a studio photo — visit <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener" class="link-orange2">@shinecars_ncr</a> for real before / after transformations.</p>
+    <p class="note">Illustrative slider using a studio photo — see <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">@shinecars_ncr</a> for real transformations.</p>
   </div>
 </section>
 
-<!-- CAFE -->
+<!-- KAFE -->
 <section class="cafe" id="cafe">
   <div class="wrap cafe-grid">
-    <div class="cafe-imgs reveal">
-      <div class="tilt" data-tilt>
-        <img class="c1" src="assets/images/cafe-interior.jpg" alt="Warm cafe seating with marble tables and a coffee counter" />
-      </div>
-      <img class="c2" src="assets/images/cafe-meal.webp" alt="A relaxed cafe meal with burger, fries and coffee" />
+    <div class="cafe-stack reveal" data-depth>
+      <img class="c1" src="assets/images/cafe-interior.jpg" alt="Warm cafe seating with marble tables and a coffee counter" loading="lazy" />
+      <img class="c2" src="assets/images/cafe-meal.webp" alt="A relaxed cafe meal with burger, fries and coffee" loading="lazy" />
+      <span class="cafe-chip">☕ Steps from the studio</span>
     </div>
-    <div class="reveal">
-      <span class="mono">Kafe ShineCars · Eat while you wait</span>
-      <h2>Your car gets a makeover. <em>You get lunch.</em></h2>
-      <p>Right beside the detailing studio sits Kafe ShineCars — our own cafe, made for exactly this moment. No waiting on a plastic chair watching foam dry. Settle in with coffee, snacks and a proper meal while our team works on your car a few steps away.</p>
-      <p>By the time you've finished eating, your car is polished, protected and ready. It's the ShineCars experience Delhi NCR keeps coming back for.</p>
-      <div class="cafe-facts">
-        <div><b><span class="mk">◆</span> Find the Kafe</b><span>369, Block A, New Delhi — 110019 (CR Park)</span></div>
-        <div><b><span class="mk">◆</span> On the menu</b><span>Coffee, snacks &amp; full meals while you wait</span></div>
-        <div><b><span class="mk">◆</span> Steps away</b><span>Located with the ShineCars detailing studio</span></div>
-        <div><b><span class="mk">◆</span> Follow along</b><span>@kafeshinecars on Instagram</span></div><div><b><span class="mk">◆</span> Call the Kafe</b><span><a href="tel:+917065476713">+91 70654 76713</a></span></div><div><b><span class="mk">◆</span> Kafe hours</b><span>Open all 7 days · 12:00 PM – 9:00 PM</span></div>
+    <div>
+      <span class="eyebrow">04 — Kafe ShineCars</span>
+      <h2 class="reveal-words">Your car gets a makeover. <em class="serif">You get lunch.</em></h2>
+      <p class="reveal">No plastic chair, no watching foam dry. Settle into our own cafe beside the studio with coffee, snacks or a full meal — by the time you're done, your car is polished, protected and ready.</p>
+      <div class="cafe-facts reveal">
+        <div><b>Address</b><span>369, Block A, New Delhi — 110019 (CR Park)</span></div>
+        <div><b>Hours</b><span>All 7 days · 12:00 PM – 9:00 PM</span></div>
+        <div><b>Call the Kafe</b><a href="tel:+917065476713">+91 70654 76713</a></div>
+        <div><b>On the menu</b><span>Pizza · Pasta · Coffee · Subs · Sandwiches · Burgers · Chillerz</span></div>
       </div>
-      <blockquote class="cafe-quote">
-        <span class="mono">What visitors say</span>
-        <p>&ldquo;A car that looks brand new, a refreshing cafe experience and a service that makes the whole visit worthwhile! ShineCars Kafe is where car detailing meets cafe vibes. Loved the experience, especially the attention to cleanliness and the hassle-free booking process!&rdquo;</p>
-        <footer>&mdash; The Hungry Yatris, <a href="https://www.instagram.com/thehungryyatris/" target="_blank" rel="noopener">@thehungryyatris</a> &middot; 6 Nov 2026 &middot; <a href="https://www.instagram.com/reel/DfZgRHVhgxf/" target="_blank" rel="noopener">Watch the reel &#8599;</a></footer>
-      </blockquote>
-      <div class="cafe-menu">
-        <h3>On the menu &mdash; draft</h3>
-        <p class="cafe-menu-note">Draft items from the reel &mdash; please confirm the real menu with ShineCars before treating this as final.</p>
-        <ul>
-          <li>Pizza</li>
-          <li>Pasta</li>
-          <li>Coffee</li>
-          <li>Sub</li>
-          <li>Sandwiches</li>
-          <li>Burger</li>
-          <li>Chillerz</li>
-        </ul>
+      <div class="btn-row reveal">
+        <a class="btn btn-orange" href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">Kafe on Instagram ↗</a>
+        <a class="btn btn-glass" href="https://www.google.com/maps/search/?api=1&amp;query=Kafe+ShineCars+369+Block+A+New+Delhi+110019" target="_blank" rel="noopener">Get directions</a>
       </div>
-      <div class="btn-row">
-        <a class="btn btn-cafe" href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">Visit Kafe ShineCars Website ↗</a>
-        <a class="btn btn-cafe-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Kafe+ShineCars+369+Block+A+New+Delhi+110019" target="_blank" rel="noopener">Get Directions</a>
-      </div>
-      <p class="cafe-note">The dedicated Kafe ShineCars website is on its way — the button above opens the Kafe on Instagram today, and will point to the new site the moment it launches.</p>
     </div>
   </div>
 </section>
 
-<!-- BEYOND THE CAR -->
-<section class="section--beyond">
-  <div class="wrap reveal">
-    <span class="mono text-orange">Since 2014 · Beyond the car</span>
-    <h2 class="title-beyond">The same ShineCars team, for your home &amp; office too</h2>
-    <p class="text-muted-wide">ShineCars began as a complete professional cleaning company. Alongside car detailing, our trained team still deep-cleans homes, furniture and workspaces across Delhi, Noida, Gurugram and Faridabad.</p>
-    <div class="svc-list beyond--spaced">
-      <article class="svc svc--noimg reveal">
-        <div class="num">07</div>
-        <div>
-          <h3>House Deep Cleaning</h3>
-          <p>A full top-to-bottom deep clean of your home — kitchens, bathrooms, floors, windows and every corner, done by the same trained ShineCars team.</p>
-          <div class="tags"><span>Whole home</span><span>Kitchen &amp; bath</span><span>Doorstep service</span></div>
-          <a class="book-link" href="#book" data-service="House Deep Cleaning">Book House Cleaning ↗</a>
-        </div>
-      </article>
-      <article class="svc svc--noimg reveal">
-        <div class="num">08</div>
-        <div>
-          <h3>Sofa Dry Cleaning</h3>
-          <p>Fabric and leather sofas deep-cleaned at your home — stains, dust and odours lifted out, with fabric-safe dry cleaning that dries fast.</p>
-          <div class="tags"><span>Fabric &amp; leather</span><span>Stain removal</span><span>At your home</span></div>
-          <a class="book-link" href="#book" data-service="Sofa Dry Cleaning">Book Sofa Cleaning ↗</a>
-        </div>
-      </article>
-      <article class="svc svc--noimg reveal">
-        <div class="num">09</div>
-        <div>
-          <h3>Furniture Dry Cleaning</h3>
-          <p>Chairs, dining sets, beds and wooden furniture cleaned and refreshed — dust, grime and everyday wear cleaned off, gently and thoroughly.</p>
-          <div class="tags"><span>Chairs &amp; dining</span><span>Wood care</span><span>Gentle clean</span></div>
-          <a class="book-link" href="#book" data-service="Furniture Dry Cleaning">Book Furniture Cleaning ↗</a>
-        </div>
-      </article>
-      <article class="svc svc--noimg reveal">
-        <div class="num">10</div>
-        <div>
-          <h3>Office Deep Cleaning</h3>
-          <p>Desks, workstations, cabins and common areas deep-cleaned for a healthier workspace — scheduled around your working hours.</p>
-          <div class="tags"><span>Workstations</span><span>Common areas</span><span>Flexible timing</span></div>
-          <a class="book-link" href="#book" data-service="Office Deep Cleaning">Book Office Cleaning ↗</a>
-        </div>
-      </article>
-      <article class="svc svc--noimg reveal">
-        <div class="num">11</div>
-        <div>
-          <h3>Disinfection &amp; Sanitisation</h3>
-          <p>Professional disinfection and sanitisation for homes, offices and cars — a cleaner, healthier space for your family and your team.</p>
-          <div class="tags"><span>Home, office &amp; car</span><span>Deep sanitisation</span><span>Trained team</span></div>
-          <a class="book-link" href="#book" data-service="Disinfection &amp; Sanitisation">Book Sanitisation ↗</a>
-        </div>
-      </article>
-      <article class="svc svc--noimg reveal">
-        <div class="num">12</div>
-        <div>
-          <h3>Pest Control Services</h3>
-          <p>Effective pest control for homes and offices — treatment and prevention that keeps your space pest-free.</p>
-          <div class="tags"><span>Homes &amp; offices</span><span>Treatment &amp; prevention</span><span>Trained team</span></div>
-          <a class="book-link" href="#book" data-service="Pest Control Services">Book Pest Control ↗</a>
-        </div>
-      </article>
-    </div>
-    <a class="btn btn-ink btn--spaced" href="tel:+919811924347">Ask on Call — +91-98119 24347</a>
-  </div>
-</section>
-
-<!-- REVIEWS -->
-<section class="reviews section--pt20" id="reviews">
+<!-- REVIEWS — 3D carousel -->
+<section class="reviews" id="reviews">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">Customer words</span>
-      <h2>Loved across Delhi NCR</h2>
-      <p>Real words from ShineCars customers, as published on our public listings.</p>
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">05 — Loved across NCR</span>
+      <h2 class="reveal-words">People keep <em class="serif">coming back</em>.</h2>
     </div>
-    <div class="rev-grid">
-      <article class="rev reveal">
-        <div class="stars" aria-label="5 star review">★★★★★</div>
-        <p>“The best car cleaning service. I am using their service since ages. The work is effective and efficient. Staff is really good. They make the car look new from the inside and outside. I highly recommend ShineCars!”</p>
-        <footer>Long-time customer · via public ShineCars listing</footer>
-      </article>
-      <article class="rev reveal">
-        <div class="stars" aria-label="5 star review">★★★★★</div>
-        <p>“True value for money and exceptional services — be it car cleaning or home cleaning!”</p>
-        <footer>Verified customer review · Delhi</footer>
-      </article>
-      <article class="rev reveal">
-        <div class="stars" aria-label="5 star review">★★★★★</div>
-        <p>“Have been using them since a year and they do an awesome job in dry-cleaning. After their job, no one can guess what I use my car for. Great service.”</p>
-        <footer>Interior dry-cleaning customer · Delhi NCR</footer>
-      </article>
+    <div class="carousel" id="carousel" data-cursor="Drag">
+      <div class="ring" id="ring">
+        <blockquote class="rev"><div class="stars">★★★★★</div><p>“The best car cleaning service. I am using their service since ages. Staff is really good. They make the car look new from the inside and outside. I highly recommend ShineCars!”</p><footer>Long-time customer · public listing</footer></blockquote>
+        <blockquote class="rev"><div class="stars">★★★★★</div><p>“True value for money and exceptional services — be it car cleaning or home cleaning!”</p><footer>Verified customer · Delhi</footer></blockquote>
+        <blockquote class="rev"><div class="stars">★★★★★</div><p>“Have been using them since a year and they do an awesome job in dry-cleaning. After their job, no one can guess what I use my car for. Great service.”</p><footer>Interior dry-clean customer · Delhi NCR</footer></blockquote>
+        <blockquote class="rev"><div class="stars">★★★★★</div><p>“A car that looks brand new, a refreshing cafe experience and a service that makes the whole visit worthwhile! Loved the attention to cleanliness and the hassle-free booking.”</p><footer><a href="https://www.instagram.com/reel/DfZgRHVhgxf/" target="_blank" rel="noopener">The Hungry Yatris ↗</a> · Nov 2026</footer></blockquote>
+      </div>
+    </div>
+    <div class="car-nav">
+      <button class="round" id="revPrev" type="button" aria-label="Previous review">←</button>
+      <div class="dots" id="revDots"></div>
+      <button class="round" id="revNext" type="button" aria-label="Next review">→</button>
     </div>
   </div>
 </section>
 
-<!-- BOOKING / CONTACT -->
-<section id="book" class="section--pt30">
+<!-- BOOKING WIZARD -->
+<section class="book" id="book">
   <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="mono">Book &amp; visit</span>
-      <h2>Book your car's makeover</h2>
-      <p>Pick a service and send your booking straight to our WhatsApp — or just call. Walk-ins welcome at the studio.</p>
+    <div class="sec-head sec-head--center">
+      <span class="eyebrow">06 — Book in 60 seconds</span>
+      <h2 class="reveal-words">Let's get your car <em class="serif">shining</em>.</h2>
+      <p class="reveal">Four quick taps. No payment now — we confirm your slot on WhatsApp.</p>
     </div>
-    <div class="book-grid">
-      <div class="book-card reveal">
-        <h3>Send a booking request</h3>
-        <p>Fill this in and we'll open WhatsApp with your booking ready to send. No payment now — we confirm your slot on chat.</p>
-        <form id="booking-form" method="POST" action="/api/bookings" data-backend-url="">
-          <div class="frow">
-            <label class="fl" for="customer_name">Your name<input type="text" id="customer_name" name="customer_name" placeholder="e.g. Rohan Sharma" autocomplete="name" required /></label>
-            <label class="fl" for="car_model">Car model<input type="text" id="car_model" name="car_model" placeholder="e.g. Hyundai Creta" autocomplete="off" required /></label>
+
+    <form class="wizard" id="booking-form" method="POST" action="/api/bookings" data-backend-url="" novalidate>
+      <div class="wz-steps" aria-hidden="true">
+        <div class="wz-dot is-on"><i>1</i><span>Service</span></div>
+        <div class="wz-dot"><i>2</i><span>Vehicle</span></div>
+        <div class="wz-dot"><i>3</i><span>When &amp; where</span></div>
+        <div class="wz-dot"><i>4</i><span>Your details</span></div>
+        <div class="wz-line"><i id="wzLine"></i></div>
+      </div>
+
+      <div class="wz-viewport">
+        <!-- Step 1 -->
+        <fieldset class="wz-pane is-on" data-step="1">
+          <legend>What would you like done?</legend>
+          <div class="opt-grid" id="serviceOpts">
+            <label class="opt"><input type="radio" name="service" value="foam-wash" required /><span><b>Foam Wash &amp; Spa</b><small>Most booked</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="ceramic-coating" /><span><b>Ceramic Coating</b><small>Mirror gloss</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="graphene-coating" /><span><b>Graphene Coating</b><small>Water beads off</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="ppf" /><span><b>PPF</b><small>Paint armour</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="interior-detailing" /><span><b>Interior Detailing</b><small>Cabin deep-clean</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="paint-correction" /><span><b>Polishing</b><small>Swirl removal</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="complete-makeover" /><span><b>Complete Makeover</b><small>The full package</small></span></label>
+            <label class="opt"><input type="radio" name="service" value="home-office-cleaning" /><span><b>Home / Office</b><small>Deep cleaning</small></span></label>
           </div>
-          <label class="fl" for="service">Service
-            <select id="service" name="service" autocomplete="off" required>
-              <option value="foam-wash">Premium Foam Wash &amp; Car Spa</option>
-              <option value="ppf">Paint Protection Film (PPF)</option>
-              <option value="ceramic-coating">Ceramic Coating</option>
-              <option value="graphene-coating">Graphene Coating</option>
-              <option value="interior-detailing">Interior Detailing &amp; Dry Cleaning</option>
-              <option value="paint-correction">Rubbing, Polishing &amp; Paint Correction</option>
-              <option value="complete-makeover">Complete Car Makeover Package</option>
-              <option value="home-office-cleaning">Home / Office Deep Cleaning</option>
-              <option value="house-deep-cleaning">House Deep Cleaning</option>
-              <option value="sofa-dry-cleaning">Sofa Dry Cleaning</option>
-              <option value="furniture-dry-cleaning">Furniture Dry Cleaning</option>
-              <option value="office-deep-cleaning">Office Deep Cleaning</option>
-              <option value="disinfection-sanitisation">Disinfection &amp; Sanitisation</option>
-              <option value="pest-control">Pest Control Services</option>
-            </select>
+          <input type="hidden" id="service_detail" name="service_detail" />
+        </fieldset>
+
+        <!-- Step 2 -->
+        <fieldset class="wz-pane" data-step="2">
+          <legend>Tell us about your car</legend>
+          <div class="opt-grid opt-grid--4" id="vehicleOpts">
+            <label class="opt opt--ic"><input type="radio" name="vehicle_type" value="Hatchback" /><span><svg viewBox="0 0 64 28" aria-hidden="true"><path d="M4 21h4a5 5 0 0 1 10 0h22a5 5 0 0 1 10 0h8v-6l-6-3-10-7H22L12 12 4 14z"/></svg><b>Hatchback</b></span></label>
+            <label class="opt opt--ic"><input type="radio" name="vehicle_type" value="Sedan" /><span><svg viewBox="0 0 64 28" aria-hidden="true"><path d="M2 21h6a5 5 0 0 1 10 0h26a5 5 0 0 1 10 0h8v-5l-8-3-12-7H24l-9 7-13 2z"/></svg><b>Sedan</b></span></label>
+            <label class="opt opt--ic"><input type="radio" name="vehicle_type" value="SUV" /><span><svg viewBox="0 0 64 28" aria-hidden="true"><path d="M3 21h5a5 5 0 0 1 10 0h26a5 5 0 0 1 10 0h7V11l-6-1-6-7H14l-5 7-6 1z"/></svg><b>SUV</b></span></label>
+            <label class="opt opt--ic"><input type="radio" name="vehicle_type" value="Luxury / Sports" /><span><svg viewBox="0 0 64 28" aria-hidden="true"><path d="M2 21h7a5 5 0 0 1 10 0h25a5 5 0 0 1 10 0h8v-4l-10-4-12-5H26l-10 5-14 3z"/></svg><b>Luxury</b></span></label>
+          </div>
+          <label class="field">Car make &amp; model
+            <input type="text" id="car_model" name="car_model" placeholder="e.g. Hyundai Creta" autocomplete="off" />
           </label>
-          <div class="frow">
-            <label class="fl" for="preferred_date">Preferred date<input type="date" id="preferred_date" name="preferred_date" autocomplete="off" required /></label>
-            <label class="fl" for="location">Studio or doorstep
-              <select id="location" name="location" autocomplete="off" required><option value="studio">At the studio (CR Park)</option><option value="doorstep">Doorstep service</option></select>
-            </label>
+        </fieldset>
+
+        <!-- Step 3 -->
+        <fieldset class="wz-pane" data-step="3">
+          <legend>When &amp; where?</legend>
+          <div class="date-strip" id="dateStrip" role="radiogroup" aria-label="Preferred date"></div>
+          <input type="hidden" id="preferred_date" name="preferred_date" />
+          <div class="slot-row" role="radiogroup" aria-label="Preferred time">
+            <label class="chip"><input type="radio" name="time_slot" value="Morning (10 AM – 12 PM)" /><span>Morning<small>10 – 12</small></span></label>
+            <label class="chip"><input type="radio" name="time_slot" value="Afternoon (12 – 3 PM)" /><span>Afternoon<small>12 – 3</small></span></label>
+            <label class="chip"><input type="radio" name="time_slot" value="Evening (3 – 7 PM)" /><span>Evening<small>3 – 7</small></span></label>
           </div>
-          <button class="btn btn-orange btn--full" type="submit" id="booking-submit"><svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg> Send Booking on WhatsApp</button>
-          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="form-note">Prefer talking? <a href="tel:+919811924347" class="link-orange">Call +91-98119 24347</a></p>
-        </form>
+          <div class="seg" role="radiogroup" aria-label="Studio or doorstep">
+            <label><input type="radio" name="location" value="studio" checked /><span>At the studio (CR Park)<small>+ Kafe while you wait</small></span></label>
+            <label><input type="radio" name="location" value="doorstep" /><span>Doorstep service<small>We come to you</small></span></label>
+          </div>
+          <label class="field field--addr" id="addrField" hidden>Address / area
+            <input type="text" id="address" name="address" placeholder="e.g. Sector 50, Gurugram" autocomplete="street-address" />
+          </label>
+        </fieldset>
+
+        <!-- Step 4 -->
+        <fieldset class="wz-pane" data-step="4">
+          <legend>Almost done</legend>
+          <div class="frow">
+            <label class="field">Your name<input type="text" id="customer_name" name="customer_name" placeholder="e.g. Rohan Sharma" autocomplete="name" /></label>
+            <label class="field">Phone<input type="tel" id="phone" name="phone" placeholder="10-digit mobile" autocomplete="tel" inputmode="tel" /></label>
+          </div>
+          <div class="summary" id="summary"></div>
+        </fieldset>
       </div>
-      <div class="book-card dark reveal">
-        <h3>Visit the studio</h3>
-        <p>Our offline detailing workshop in South Delhi — with Kafe ShineCars right there for your wait.</p>
-        <div class="info-row"><span class="ic">◆</span><div><b>ShineCars Detailing Studio</b><span>CR Park / Alaknanda, Masjid Moth area, New Delhi — 110019</span><br /><a href="https://www.google.com/maps/search/?api=1&amp;query=ShineCars+CR+Park+New+Delhi" target="_blank" rel="noopener">Open in Google Maps ↗</a></div></div>
-        <div class="info-row"><span class="ic">◆</span><div><b>Kafe ShineCars</b><span>369, Block A, New Delhi — 110019</span><br /><a href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">@kafeshinecars ↗</a></div></div>
-        <div class="info-row"><span class="ic ic-wa"><svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg></span><div><b>Call / WhatsApp</b><a href="tel:+919811924347">+91-98119 24347</a><span> · 24/7 online support</span></div></div>
-        <div class="info-row"><span class="ic">◆</span><div><b>Studio hours</b><span>Open all 7 days · 10:00 AM – 7:00 PM</span></div></div>
-        <div class="info-row"><span class="ic">◆</span><div><b>See today's work</b><a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">@shinecars_ncr on Instagram ↗</a></div></div>
-        <div class="areas"><span>Delhi</span><span>Gurugram</span><span>Noida</span><span>Faridabad</span><span>Ghaziabad</span></div>
+
+      <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+
+      <div class="wz-actions">
+        <button class="btn btn-glass" type="button" id="wzBack" hidden>← Back</button>
+        <button class="btn btn-orange btn-lg" type="button" id="wzNext">Continue →</button>
+        <button class="btn btn-orange btn-lg" type="submit" id="booking-submit" hidden><svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><use href="#wa"/></svg> Send on WhatsApp</button>
       </div>
+      <p class="wz-alt">Prefer talking? <a href="tel:+919811924347">Call +91-98119 24347</a> · Walk-ins welcome</p>
+    </form>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit" id="visit">
+  <div class="wrap visit-grid">
+    <div class="visit-card reveal">
+      <span class="eyebrow">Studio</span>
+      <h3>ShineCars Detailing Studio</h3>
+      <p>CR Park / Alaknanda, Masjid Moth area, New Delhi — 110019</p>
+      <p class="muted">Open all 7 days · 10:00 AM – 7:00 PM</p>
+      <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=ShineCars+CR+Park+New+Delhi" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+    </div>
+    <div class="visit-card reveal">
+      <span class="eyebrow">Talk to us</span>
+      <h3><a href="tel:+919811924347">+91-98119 24347</a></h3>
+      <p>Call or WhatsApp · 24/7 online support for bookings &amp; queries.</p>
+      <a class="link" href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">@shinecars_ncr ↗</a>
+    </div>
+    <div class="visit-card reveal">
+      <span class="eyebrow">We serve</span>
+      <div class="areas"><span>Delhi</span><span>Gurugram</span><span>Noida</span><span>Faridabad</span><span>Ghaziabad</span></div>
+      <p class="muted">Studio work at CR Park, doorstep service across NCR.</p>
     </div>
   </div>
 </section>
+</main>
 
 <footer class="site">
   <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <div class="foot-logo"><span class="l1">SHINE<em>CARS</em></span></div>
-        <p>ShineCars is the pioneer of premium cleaning services — hassle-free and convenient, at our Delhi NCR studio and at your doorstep, at a reasonable price. Since 2014.</p>
-        <div class="socials">
-          <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">Instagram — Studio</a>
-          <a href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">Instagram — Kafe</a>
-          <a href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">Kafe ShineCars Website ↗</a>
-        </div>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <ul>
-          <li><a href="#about">› About Us</a></li>
-          <li><a href="#services">› Our Services</a></li>
-          <li><a href="#process">› How It Works</a></li>
-          <li><a href="#cafe">› Kafe ShineCars</a></li>
-          <li><a href="#book">› Contact Us</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Our Services</h4>
-        <ul>
-          <li><a href="#services">› Car Cleaning &amp; Detailing</a></li>
-          <li><a href="#services">› Paint Protection Film (PPF)</a></li>
-          <li><a href="#services">› Ceramic &amp; Graphene Coating</a></li>
-          <li><a href="#services">› House &amp; Furniture Cleaning</a></li>
-          <li><a href="#services">› Disinfection &amp; Sanitisation</a></li>
-          <li><a href="#services">› Office Cleaning &amp; Pest Control</a></li>
-        </ul>
-      </div>
+    <div class="foot-big" aria-hidden="true">SHINE<em>CARS</em></div>
+    <div class="foot-row">
+      <p>Premium, hassle-free car detailing and cleaning across Delhi NCR — at our studio and at your doorstep. Since 2014.</p>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#services">Services</a><a href="#process">Process</a><a href="#cafe">Kafe</a><a href="#reviews">Reviews</a><a href="#book">Book</a>
+        <a href="https://www.instagram.com/shinecars_ncr" target="_blank" rel="noopener">Instagram — Studio</a>
+        <a href="https://www.instagram.com/kafeshinecars/" target="_blank" rel="noopener">Instagram — Kafe</a>
+      </nav>
     </div>
-    <div class="copy">
-      <span>© 2026 ShineCars. All rights reserved.</span>
-      <span>Your Car Detailing Specialist · Delhi NCR · <a href="tel:+919811924347" class="link-orange2">+91-98119 24347</a></span>
-    </div>
+    <div class="copy"><span>© 2026 ShineCars. All rights reserved.</span><span>Your Car Detailing Specialist · Delhi NCR</span></div>
   </div>
 </footer>
 
-<button class="to-top" id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
-<a class="wa-float" href="https://wa.me/919811924347?text=Hi%20ShineCars!%20I%20want%20to%20book%20a%20car%20detailing%20service." target="_blank" rel="noopener" aria-label="Book on WhatsApp"><svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span class="wa-txt"> Book on WhatsApp</span></a>
+<!-- Mobile quick-action bar -->
+<nav class="quickbar" aria-label="Quick actions">
+  <a href="tel:+919811924347"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="currentColor"/></svg>Call</a>
+  <a href="#book" class="qb-main">Book now</a>
+  <a href="https://wa.me/919811924347?text=Hi%20ShineCars!%20I%20want%20to%20book%20a%20car%20detailing%20service." target="_blank" rel="noopener"><svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
+</nav>
 
-<!-- Animation libraries (local copies; CDN fallback in main.js) -->
+<a class="wa-float" href="https://wa.me/919811924347?text=Hi%20ShineCars!%20I%20want%20to%20book%20a%20car%20detailing%20service." target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="ic-wa" viewBox="0 0 448 512" aria-hidden="true"><use href="#wa"/></svg></a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wa" viewBox="0 0 448 512"><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></symbol>
+</svg>
+
 <script defer src="assets/js/vendor/gsap.min.js"></script>
 <script defer src="assets/js/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/js/vendor/lenis.min.js"></script>
-<!-- All custom JavaScript lives in assets/js/main.js -->
-<script defer src="assets/js/main.js?v=20261110f"></script>
+<script defer src="assets/js/main.js?v=20261215a"></script>
+<script type="module" src="assets/js/scene3d.js?v=20261215a"></script>
 </body>
 </html>

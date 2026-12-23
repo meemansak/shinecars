@@ -64,7 +64,7 @@
   /* 3. Hero film: ray-traced 360° orbit, scrubbed by scroll and by drag --- */
   (function () {
     var cv = $('#film'), stick = $('.film__stick'), ctx = cv.getContext('2d', { alpha: true });
-    var N = 96, small = phone(), pre = small ? 'm' : 'd', imgs = new Array(N), dark = null, ready = false;
+    var N = 96, STEP = +cv.dataset.step || 1, small = phone(), pre = small ? 'm' : 'd', imgs = new Array(N), dark = null, ready = false;
     var W = 0, H = 0, dpr = 1, scroll = 0, cur = 0, drag = 0, vel = 0, lit = reduce ? 1 : 0, visible = true, last = -1, lastLit = -1, idle = 0;
     var path = function (i) { return R + 'spin/' + pre + ('0' + i).slice(-2) + '.webp'; };
     function load(i, cb) {
@@ -76,7 +76,7 @@
     }
     /* coarse → fine, so scrubbing works after the first dozen frames */
     var order = [], seen = {};
-    [8, 4, 2, 1].forEach(function (st) { if ((saveData || reduce) && st < 4) return; for (var i = 0; i < N; i += st) if (!seen[i]) { seen[i] = 1; order.push(i); } });
+    [8, 4, 2, 1].forEach(function (st) { if (st < STEP || ((saveData || reduce) && st < 4)) return; for (var i = 0; i < N; i += st) if (!seen[i]) { seen[i] = 1; order.push(i); } });
     function pump() { if (!order.length) return; load(order.shift(), pump); }
     load(0, function () {
       ready = !!imgs[0]; if (!ready) return;
@@ -100,14 +100,18 @@
       else { w = Math.min(W * 1.06, H * 0.92 * r); h = w / r; x = (W - w) / 2 + W * 0.045; y = H * 0.40 - h * 0.5; }
       ctx.globalAlpha = a; ctx.drawImage(im, x * dpr, y * dpr, w * dpr, h * dpr);
     }
+    /* whole frames when they are close together, a short dissolve when they are not */
     function draw(force) {
-      var f = ((Math.round(cur) % N) + N) % N;
-      if (!force && f === last && lit === lastLit) return;
-      last = f; lastLit = lit;
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
-      var im = nearest(f); if (!im) return;
-      if (lit < 1 && dark && dark.complete && dark.naturalWidth) put(dark, 1);
-      put(im, lit < 1 && dark ? lit : 1); ctx.globalAlpha = 1;
+      var pos = ((cur % N) + N) % N, key = Math.round(pos * (STEP > 1 ? 8 : 1));
+      if (!force && key === last && lit === lastLit) return;
+      last = key; lastLit = lit;
+      ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
+      var lo = STEP > 1 ? Math.floor(pos / STEP) * STEP : Math.round(pos) % N, im = nearest(lo); if (!im) return;
+      var on1 = lit < 1 && dark && dark.complete && dark.naturalWidth;
+      if (on1) put(dark, 1);
+      put(im, on1 ? lit : 1);
+      if (STEP > 1) { var k = clamp(((pos - lo) / STEP - 0.25) * 2, 0, 1), nx = nearest((lo + STEP) % N); k = k * k * (3 - 2 * k); if (k > 0.01 && nx && nx !== im) put(nx, on1 ? lit * k : k); }
+      ctx.globalAlpha = 1;
     }
     on(window, 'resize', function () { if (stick.clientWidth !== W || Math.abs(stick.clientHeight - H) > 90) { size(); draw(true); } });
     /* drag to spin; vertical swipes still scroll the page */
@@ -124,7 +128,9 @@
       idle += 1;
       /* a slow breathing sway while the visitor reads the headline */
       var sway = scroll < 0.03 ? Math.sin(performance.now() / 2600) * 1.6 : 0;
-      cur = lerp(cur, scroll * N + drag + sway, 0.14); draw();
+      var goal = scroll * N + drag + sway;
+      if (STEP > 1) goal = Math.round((goal - sway) / STEP) * STEP;   /* always come to rest on a real frame */
+      cur = lerp(cur, goal, 0.14); if (Math.abs(cur - goal) < 0.02) cur = goal; draw();
     });
     var hero = $('.hero'), chs = $$('[data-chap]'), bars = $$('#track b'), act = -2;
     function chapters(p) {

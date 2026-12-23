@@ -16,21 +16,13 @@
   var saveData = navigator.connection && navigator.connection.saveData;
   if (gsap && ST) { gsap.registerPlugin(ST); ST.config({ ignoreMobileResize: true }); }
 
-  /* 1. Smooth scroll + anchors ------------------------------------------ */
-  var lenis = null;
-  if (motion && window.Lenis && fine) {
-    lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1 });
-    lenis.on('scroll', ST.update);
-    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-    gsap.ticker.lagSmoothing(0);
-  }
+  /* 1. Anchors (native scroll speed, native cursor) ---------------------- */
   function scrollToEl(el, off) {
     if (!el) return;
     /* layout position, so half-finished entrance animations do not skew the target */
     var top = 0, n = el; while (n && n !== document.body) { top += n.offsetTop; n = n.offsetParent; }
     top = Math.max(0, top + (off || 0));
-    if (lenis) lenis.scrollTo(top, { duration: 1.4 });
-    else window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
   }
   on(document, 'click', function (e) {
     var a = e.target.closest('a[href^="#"]');
@@ -44,10 +36,10 @@
   /* 2. Nav, menu, dock --------------------------------------------------- */
   var nav = $('#nav'), menu = $('#menu'), burger = $('#burger'), lastY = 0;
   menu.hidden = false;
-  function closeMenu() { if (!menu.classList.contains('open')) return; menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; if (lenis) lenis.start(); }
+  function closeMenu() { if (!menu.classList.contains('open')) return; menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; }
   on(burger, 'click', function () {
     if (menu.classList.contains('open')) return closeMenu();
-    menu.classList.add('open'); burger.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden'; if (lenis) lenis.stop();
+    menu.classList.add('open'); burger.setAttribute('aria-expanded', 'true'); document.documentElement.style.overflow = 'hidden';
   });
   on(document, 'keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
   var film = $('.film'), book = $('#book'), dock = $('#dock'), fab = $('.wafab');
@@ -466,41 +458,13 @@
   }
   $$('.btn').forEach(function (b) { on(b, 'pointerenter', function (e) { var r = b.getBoundingClientRect(); b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); }); });
 
-  /* 9. Cursor: the car leads, a ribbon of light follows. On touch the ribbon follows the finger. */
-  if (motion) (function () {
-    var cur = $('#cur'), tip = $('#curTip'), cv = $('#trail'), c = cv.getContext('2d'), root = document.documentElement, N = 18, d = Math.min(devicePixelRatio || 1, 2), W, H;
-    var fit = function () { W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; }; fit(); on(window, 'resize', fit);
-    var pts = [], mx = -99, my = -99, ax = 0, ay = 0, ang = 0, tang = 0, drawn = false, on_ = false, hold = 0, light = false;
-    for (var i = 0; i < N; i++) pts.push({ x: -99, y: -99 });
-    function move(e) { if (mx < 0 || !on_) pts.forEach(function (p) { p.x = e.clientX; p.y = e.clientY; }); mx = e.clientX; my = e.clientY; on_ = true; hold = 1; if (fine && e.pointerType === 'mouse') { cur.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0) rotate(' + ang + 'deg)'; if (!root.classList.contains('has-cur')) root.classList.add('has-cur'); } }
-    on(window, 'pointermove', move, { passive: true }); on(window, 'pointerdown', move, { passive: true });
-    on(window, 'pointerup', function (e) { if (e.pointerType !== 'mouse') on_ = false; }); on(window, 'pointercancel', function () { on_ = false; });
-    on(root, 'mouseleave', function () { root.classList.remove('has-cur'); });
-    on(document, 'pointerover', function (e) { var t = e.target; if (!t.closest) return; cur.classList.toggle('hot', !!t.closest('a,button,label,summary,.hcard,.step')); root.classList.toggle('over-field', !!t.closest('.field input')); light = !!t.closest('.light'); var k = t.closest('[data-tip]'); tip.textContent = k ? k.dataset.tip : ''; root.classList.toggle('tip', fine && !!k && !t.closest('a,button')); });
-    gsap.ticker.add(function () {
-      var dx = mx - ax, dy = my - ay; ax = lerp(ax, mx, 0.25); ay = lerp(ay, my, 0.25);
-      if (Math.hypot(dx, dy) > 5) { tang = Math.atan2(dy, dx) * 57.3 + 90; } else if (!on_) tang = ang;
-      var df = ((tang - ang + 540) % 360) - 180; ang += df * 0.16;
-      if (fine) { cur.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0) rotate(' + ang.toFixed(1) + 'deg)'; tip.style.transform = 'translate3d(' + (mx + 34) + 'px,' + (my + 22) + 'px,0)'; }
-      if (!on_) hold *= 0.88;
-      var px = mx, py = my, len = 0; for (var i = 0; i < N; i++) { var p = pts[i], k = i ? 0.42 : 0.6; p.x += (px - p.x) * k; p.y += (py - p.y) * k; len += Math.hypot(px - p.x, py - p.y); px = p.x; py = p.y; }
-      if (drawn) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); drawn = false; }
-      if (len < 4 || hold < 0.03 || mx < 0) return;
-      c.setTransform(d, 0, 0, d, 0, 0); c.lineCap = 'round'; c.globalCompositeOperation = light ? 'source-over' : 'lighter'; var a = Math.min(1, len / 160) * hold;
-      /* twin tail lights */
-      var nx = Math.cos(ang / 57.3) * (fine ? 7 : 5), ny = Math.sin(ang / 57.3) * (fine ? 7 : 5);
-      [-1, 1].forEach(function (s) { for (var i = 1; i < N - 1; i++) { var f = 1 - i / N; f *= f; c.beginPath(); c.moveTo(pts[i].x + nx * s, pts[i].y + ny * s); c.lineTo(pts[i + 1].x + nx * s, pts[i + 1].y + ny * s); c.lineWidth = 5 * f + 1.5; c.strokeStyle = 'rgba(255,74,20,' + 0.26 * a * f + ')'; c.stroke(); c.lineWidth = 1.6 * f + 0.3; c.strokeStyle = light ? 'rgba(214,60,8,' + 0.9 * a * f + ')' : 'rgba(255,170,120,' + 0.9 * a * f + ')'; c.stroke(); } });
-      drawn = true;
-    });
-  })();
-
   /* 10. Reviews ---------------------------------------------------------------- */
   (function () {
     var data = (window.SHINE_REVIEWS || []).filter(function (r) { return r.stars >= 4.5; }), t = $('#revT'), box = $('#revs'); if (!data.length) { $('#reviews').hidden = true; return; }
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var html = data.map(function (r) { return '<blockquote class="rev"><div class="stars" aria-label="' + r.stars + ' out of 5">★★★★★</div><p>' + esc(r.text) + '</p><footer><b>' + (r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name)) + '</b>' + (r.when ? ', ' + esc(r.when) : '') + '</footer></blockquote>'; }).join('');
     $('#revList').innerHTML = html; t.innerHTML = html;
-    var dlg = $('#revDlg'); on($('#revAll'), 'click', function () { dlg.showModal(); if (lenis) lenis.stop(); }); on($('#revX'), 'click', function () { dlg.close(); }); on(dlg, 'click', function (e) { if (e.target === dlg) dlg.close(); }); on(dlg, 'close', function () { if (lenis) lenis.start(); }); $('#revList').setAttribute('data-lenis-prevent', '');
+    var dlg = $('#revDlg'); on($('#revAll'), 'click', function () { dlg.showModal(); }); on($('#revX'), 'click', function () { dlg.close(); }); on(dlg, 'click', function (e) { if (e.target === dlg) dlg.close(); }); on(dlg, 'close', function () { });
     if (!motion) { box.style.overflowX = 'auto'; return; }
     for (var n = 1; n < Math.max(2, Math.ceil(10 / data.length)); n++) { var w = document.createElement('div'); w.innerHTML = html; $$('.rev', w).forEach(function (b) { b.setAttribute('aria-hidden', 'true'); $$('a', b).forEach(function (a) { a.tabIndex = -1; }); t.append(b); }); }
     /* rolls on its own, page scroll pushes it, a drag or swipe takes over */

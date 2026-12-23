@@ -21,9 +21,9 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 448 512"><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></symbol></svg>
 <a class="skip" href="#main">Skip to content</a>
-<canvas class="trail" id="trail" aria-hidden="true"></canvas>
-<div class="cur" id="cur" aria-hidden="true"><img src="assets/render/cursor.webp" alt="" width="30" height="58"></div>
-<div class="cur-tip" id="curTip" aria-hidden="true"></div>
+
+
+
 
 <header class="nav" id="nav">
   <a class="logo" href="#home" aria-label="ShineCars home"><span id="logoWord"><i>S</i><i>h</i><i>i</i><i>n</i><i>e</i><b><i>C</i><i>a</i><i>r</i><i>s</i></b></span></a>
@@ -59,7 +59,7 @@
 
 <section class="studio" id="studio">
   <div class="wrap head"><h2 data-split>See it on <em>your colour.</em></h2><p data-up>Choose your paint and a treatment, then drag the line to see how the car came in.</p></div>
-  <div class="stage" id="stage" data-tip="Drag">
+  <div class="stage" id="stage">
     <img class="stage__fb" id="stageFb" src="assets/render/st-ceramic-red.webp" alt="Red supercar with a ceramic coating in the ShineCars studio" loading="lazy">
     <canvas class="stage__gl" id="gl" aria-hidden="true"></canvas>
     <canvas class="stage__fx" id="fx" aria-hidden="true"></canvas>
@@ -80,7 +80,7 @@
         <ol class="lays" id="lays"><li class="on "><b>Body panel</b><div><p>Bare metal. It needs everything above it.</p></div></li><li class=""><b>Primer</b><div><p>Grips the metal and keeps rust out.</p></div></li><li class=""><b>Colour</b><div><p>The shade you fell for. Soft, and easy to stain.</p></div></li><li class=""><b>Clear coat</b><div><p>Thinner than a hair. Every swirl and scratch starts here.</p></div></li><li class="ours"><b>Paint protection film</b><div><p>We lay this on. It takes the stone chips so your paint does not.</p></div></li><li class="ours"><b>Ceramic or graphene</b><div><p>We finish with this. Water beads up, dust lets go.</p></div></li></ol>
         <a class="btn btn--accent layers__b" href="#book" data-book="ppf"><span class="btn__l">Protect mine</span></a>
       </div>
-      <div class="lay3d" id="lay3d" data-tip="Turn" aria-hidden="true"><div class="lay3d__s" id="layS"><div class="ply ply--1"><i></i><i></i><i></i><i></i><i></i><img src="assets/render/lay-1.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--2"><i></i><i></i><i></i><img src="assets/render/lay-2.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--3"><i></i><i></i><i></i><img src="assets/render/lay-3.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--4"><i></i><i></i><i></i><img src="assets/render/lay-4.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--5"><i></i><i></i><i></i><i></i><i></i><img src="assets/render/lay-5.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--6"><i></i><i></i><i></i><img src="assets/render/lay-6.webp" alt="" loading="lazy" width="760" height="760"></div></div></div>
+      <div class="lay3d" id="lay3d" aria-hidden="true"><div class="lay3d__s" id="layS"><div class="ply ply--1"><i></i><i></i><i></i><i></i><i></i><img src="assets/render/lay-1.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--2"><i></i><i></i><i></i><img src="assets/render/lay-2.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--3"><i></i><i></i><i></i><img src="assets/render/lay-3.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--4"><i></i><i></i><i></i><img src="assets/render/lay-4.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--5"><i></i><i></i><i></i><i></i><i></i><img src="assets/render/lay-5.webp" alt="" loading="lazy" width="760" height="760"></div><div class="ply ply--6"><i></i><i></i><i></i><img src="assets/render/lay-6.webp" alt="" loading="lazy" width="760" height="760"></div></div></div>
     </div>
   </section>
 
@@ -90,7 +90,7 @@
       <p data-up>Those hairlines are swirl marks, left by dusters and dirty cloths. Rub the bonnet and watch the reflection come back.</p>
       <div class="meter" data-up><b id="polPct">0%</b><span id="polMsg">corrected</span></div>
       <div class="row" data-up><button class="btn btn--accent" type="button" data-book="paint-correction"><span class="btn__l">Book paint correction</span></button><button class="btn btn--ghost" type="button" id="polReset"><span class="btn__l">Start over</span></button></div></div>
-    <div class="rub" id="rub" data-tip="Rub"><picture><source media="(max-width:760px)" srcset="assets/render/m-swirl-m.webp"><img src="assets/render/m-swirl.webp" alt="Black bonnet covered in fine swirl marks" loading="lazy"></picture><canvas id="rubCv" aria-hidden="true"></canvas><span class="pad" id="pad" aria-hidden="true"></span></div>
+    <div class="rub" id="rub"><picture><source media="(max-width:760px)" srcset="assets/render/m-swirl-m.webp"><img src="assets/render/m-swirl.webp" alt="Black bonnet covered in fine swirl marks" loading="lazy"></picture><canvas id="rubCv" aria-hidden="true"></canvas><span class="pad" id="pad" aria-hidden="true"></span></div>
   </div>
 </section>
 
@@ -166,7 +166,7 @@
 
 <section class="reviews" id="reviews">
   <div class="wrap head head--row"><h2 data-split>People keep <em>coming back.</em></h2><div class="row" data-up><a class="rate" href="https://share.google/xIim7WUUYUcbYq7Pw" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span> <b>4.7</b> on Google</a><button class="btn btn--ghost btn--sm" type="button" id="revAll"><span class="btn__l">Read all reviews</span></button></div></div>
-  <div class="revs" id="revs" data-tip="Drag"><div class="revs__t" id="revT"></div></div>
+  <div class="revs" id="revs"><div class="revs__t" id="revT"></div></div>
 </section>
 <dialog class="dlg" id="revDlg" aria-label="All reviews"><div class="dlg__h"><h3>Reviews</h3><button class="x" id="revX" aria-label="Close">&times;</button></div><div class="dlg__b" id="revList"></div><div class="dlg__f"><a class="btn btn--accent" href="https://share.google/xIim7WUUYUcbYq7Pw" target="_blank" rel="noopener"><span class="btn__l">Review us on Google</span></a></div></dialog>
 
@@ -268,7 +268,6 @@
 
 <script src="assets/js/vendor/gsap.min.js" defer></script>
 <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
-<script src="assets/js/vendor/lenis.min.js" defer></script>
 <script src="assets/js/reviews.js?v=20261224a" defer></script>
 <script src="assets/js/main.js?v=20261224a" defer></script>
 </body>

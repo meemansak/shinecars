@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://meemansak.github.io/shinecars/sitemap.xml

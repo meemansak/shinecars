@@ -26,4 +26,4 @@ On GitHub Pages the wizard opens WhatsApp with the booking filled in. On PHP hos
 
 ## 3D
 
-Every car image is path traced in Blender Cycles. Car model: "Car Concept" by Unity Fan / Khronos Group, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified (logos removed, new grille, plates, finishes and lighting). The credit in the footer must stay. Home and office pictures are renders too.
+Every car image is path traced in Blender Cycles. Car model: "Car Concept" by Unity Fan / Khronos Group, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modified (logos removed, new grille, plates, finishes and lighting). The licence requires this credit: it lives in `credits.html`, linked from the footer. Home and office pictures are renders too.

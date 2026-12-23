@@ -67,12 +67,28 @@
     var N = 96, STEP = +cv.dataset.step || 1, small = phone(), pre = small ? 'm' : 'd', imgs = new Array(N), dark = null, ready = false;
     var W = 0, H = 0, dpr = 1, scroll = 0, cur = 0, drag = 0, vel = 0, lit = reduce ? 1 : 0, visible = true, last = -1, lastLit = -1, idle = 0;
     var path = function (i) { return R + 'spin/' + pre + ('0' + i).slice(-2) + '.webp'; };
+    /* Files are fetched once and kept compressed. Only the frames around the current angle are
+       held decoded, and decoding happens off the main thread, so scrolling never waits for one. */
+    var blobs = new Array(N), busy = {}, KEEP = small ? 9 : 12, canBmp = !!(window.createImageBitmap && window.fetch);
     function load(i, cb) {
-      if (imgs[i]) { if (cb) cb(); return; }
-      var im = new Image(); im.decoding = 'async';
-      im.onload = function () { var d = im.decode ? im.decode().catch(function () {}) : Promise.resolve(); d.then(function () { imgs[i] = im; last = -1; if (cb) cb(); }); };
-      im.onerror = function () { if (cb) cb(); };
-      im.src = path(i);
+      if (blobs[i] || imgs[i]) { if (cb) cb(); return; }
+      var done = function () { if (cb) cb(); };
+      if (canBmp) {
+        fetch(path(i)).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+          .then(function (b) { blobs[i] = b; if (i % 8 === 0 || dist(i) <= KEEP) decode(i, done); else done(); }).catch(done);
+      } else { var im = new Image(); im.onload = function () { imgs[i] = im; last = -1; done(); }; im.onerror = done; im.src = path(i); }
+    }
+    function dist(i) { var d = Math.abs(i - (((Math.round(cur) % N) + N) % N)); return Math.min(d, N - d); }
+    function decode(i, cb) {
+      if (imgs[i] || busy[i] || !blobs[i]) { if (cb) cb(); return; }
+      busy[i] = 1;
+      createImageBitmap(blobs[i]).then(function (b) { busy[i] = 0; imgs[i] = b; last = -1; if (cb) cb(); }).catch(function () { busy[i] = 0; if (cb) cb(); });
+    }
+    function around() {
+      if (!canBmp) return;
+      var c = ((Math.round(cur) % N) + N) % N, i;
+      for (i = 0; i <= KEEP; i++) { decode((c + i) % N); decode((c - i + N) % N); }
+      for (i = 0; i < N; i++) if (imgs[i] && i % 8 && dist(i) > KEEP + 5) { imgs[i].close(); imgs[i] = null; }
     }
     /* coarse → fine, so scrubbing works after the first dozen frames */
     var order = [], seen = {};
@@ -92,10 +108,10 @@
     function intro() { if (!motion || started) { if (!motion) lit = 1; return; } started = true; var o = { v: 0 };
       gsap.timeline({ onUpdate: function () { lit = o.v; } }).to(o, { v: 0.45, duration: 0.05, delay: 0.35 }).to(o, { v: 0.05, duration: 0.07 }).to(o, { v: 0.7, duration: 0.05, delay: 0.12 }).to(o, { v: 0.18, duration: 0.1 }).to(o, { v: 1, duration: 1.3, ease: 'power2.out' });
     }
-    function size() { dpr = Math.min(devicePixelRatio || 1, 2); W = stick.clientWidth; H = stick.clientHeight; cv.width = W * dpr; cv.height = H * dpr; last = -1; }
+    function size() { W = stick.clientWidth; H = stick.clientHeight; dpr = Math.min(devicePixelRatio || 1, small ? 1.8 : 1.25); cv.width = W * dpr; cv.height = H * dpr; last = -1; }
     function nearest(i) { for (var d = 0; d < N / 2; d++) { var a = imgs[(i + d) % N], b = imgs[(i - d + N) % N]; if (a) return a; if (b) return b; } return null; }
     function put(im, a) {
-      var r = im.naturalWidth / im.naturalHeight, w, h, x, y;
+      var r = (im.naturalWidth || im.width) / (im.naturalHeight || im.height), w, h, x, y;
       if (W < 761) { w = Math.max(W * 1.3, H * 0.5 * r); h = w / r; x = (W - w) / 2; y = H * 0.335 - h * 0.5; }
       else { w = Math.min(W * 1.06, H * 0.92 * r); h = w / r; x = (W - w) / 2 + W * 0.045; y = H * 0.40 - h * 0.5; }
       ctx.globalAlpha = a; ctx.drawImage(im, x * dpr, y * dpr, w * dpr, h * dpr);
@@ -130,7 +146,8 @@
       var sway = scroll < 0.03 ? Math.sin(performance.now() / 2600) * 1.6 : 0;
       var goal = scroll * N + drag + sway;
       if (STEP > 1) goal = Math.round((goal - sway) / STEP) * STEP;   /* always come to rest on a real frame */
-      cur = lerp(cur, goal, 0.14); if (Math.abs(cur - goal) < 0.02) cur = goal; draw();
+      var was = Math.round(cur); cur = lerp(cur, goal, 1 - Math.exp(-gsap.ticker.deltaRatio(60) * 0.15)); if (Math.abs(cur - goal) < 0.02) cur = goal;
+      if (Math.round(cur) !== was) around(); draw();
     });
     var hero = $('.hero'), chs = $$('[data-chap]'), bars = $$('#track b'), act = -2;
     function chapters(p) {
@@ -185,8 +202,10 @@
     on(window, 'pointercancel', function () { mx = -9999; });
     gsap.ticker.add(function () {
       if (!live || (mx < -999 && !st.some(function (v) { return v > 0.004; }))) return;
+      if (scrollY > innerHeight * 0.7) return;
+      var rs = cs.map(function (c) { return c.getBoundingClientRect(); });
       cs.forEach(function (c, i) {
-        var r = c.getBoundingClientRect(), d = Math.hypot(mx - r.left - r.width / 2, my - r.top - r.height / 2), k = Math.max(0, 1 - d / reach); k = k * k * (3 - 2 * k);
+        var r = rs[i], d = Math.hypot(mx - r.left - r.width / 2, my - r.top - r.height / 2), k = Math.max(0, 1 - d / reach); k = k * k * (3 - 2 * k);
         var o = st[i]; st[i] = lerp(o, k, 0.13); if (Math.abs(st[i] - o) < 0.0005) return;
         c.style.fontVariationSettings = '"wght" ' + Math.round(lerp(base, 900, st[i])) + ', "wdth" ' + lerp(max[0], max[1], st[i]).toFixed(1);
         c.style.transform = 'translateY(' + (-st[i] * 5).toFixed(1) + 'px)';
@@ -200,11 +219,13 @@
     gsap.from('.hero__side > *', { y: 30, autoAlpha: 0, duration: 1.1, stagger: 0.1, ease: 'expo.out', delay: 0.7 });
     gsap.from('.nav > *', { y: -24, autoAlpha: 0, duration: 1, stagger: 0.07, ease: 'expo.out', delay: 0.5, clearProps: 'all' });
     /* logo letters */
-    var ls = $$('#logoWord i'), lx = -999, ly = -999;
+    var ls = $$('#logoWord i'), lx = -999, ly = -999, ll = [];
+    var ml = function () { var pad = parseFloat(getComputedStyle(nav).paddingLeft); ll = ls.map(function (l) { return l.offsetLeft + pad; }); };
+    ml(); on(window, 'resize', ml); if (document.fonts) document.fonts.ready.then(ml);
     on(window, 'pointermove', function (e) { lx = e.clientX; ly = e.clientY; }, { passive: true });
     gsap.ticker.add(function () {
       if (nav.classList.contains('away')) return; var t = performance.now() / 1000;
-      ls.forEach(function (l, i) { var r = l.offsetLeft + nav.clientLeft + parseFloat(getComputedStyle(nav).paddingLeft) , k = Math.max(0, 1 - Math.hypot(lx - r - 8, ly - 32) / 110); l._k = lerp(l._k || 0, k, 0.14); l.style.transform = 'translateY(' + (Math.sin(t * 1.7 + i * 0.55) * 1.3 - l._k * 9).toFixed(2) + 'px) rotate(' + (l._k * (i % 2 ? 9 : -9)).toFixed(1) + 'deg)'; });
+      ls.forEach(function (l, i) { var r = ll[i], k = Math.max(0, 1 - Math.hypot(lx - r - 8, ly - 32) / 110); l._k = lerp(l._k || 0, k, 0.14); l.style.transform = 'translateY(' + (Math.sin(t * 1.7 + i * 0.55) * 1.3 - l._k * 9).toFixed(2) + 'px) rotate(' + (l._k * (i % 2 ? 9 : -9)).toFixed(1) + 'deg)'; });
     });
   }
 

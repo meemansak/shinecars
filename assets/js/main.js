@@ -456,7 +456,7 @@
     });
     mm.add('(max-width:760px)', function () {
       /* process cards stack and recede as the next one lands */
-      $$('.step').forEach(function (s, i, a) { s.style.setProperty('--k', i); if (a[i + 1]) gsap.to(s, { scale: 0.93, filter: 'brightness(.6)', ease: 'none', scrollTrigger: { trigger: a[i + 1], start: 'top 85%', end: 'top 18%', scrub: true } }); });
+      $$('.step').forEach(function (s, i, a) { s.style.setProperty('--k', i); if (a[i + 1]) gsap.fromTo(s, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.6)', ease: 'none', scrollTrigger: { trigger: a[i + 1], start: 'top 85%', end: 'top 18%', scrub: true } }); });
     });
     mm.add('(min-width:761px)', function () { gsap.from(hcards, { y: 90, rotateX: -14, autoAlpha: 0, transformPerspective: 900, duration: 1.2, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '#hgrid', start: 'top 82%' } }); });
     /* light bands rise like a sheet; cafe photo drifts */

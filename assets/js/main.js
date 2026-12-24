@@ -53,6 +53,20 @@
     fab.classList.toggle('show', past && y + innerHeight < document.documentElement.scrollHeight - 160);
   }
   on(window, 'scroll', onScroll, { passive: true }); onScroll();
+  /* Back to top: with a mouse it appears only while the pointer is near the right edge;
+     on touch it appears for a moment when the visitor scrolls back up. */
+  (function () {
+    var b = $('#toTop'), py = scrollY, hide = 0, atEdge = false;
+    function set(v) { b.classList.toggle('hi', scrollY + innerHeight > document.documentElement.scrollHeight - 240); b.classList.toggle('show', v && scrollY > innerHeight * 0.8); }
+    on(window, 'pointermove', function (e) { if (e.pointerType === 'touch') return; atEdge = e.clientX > innerWidth - 150; set(atEdge); }, { passive: true });
+    on(document.documentElement, 'mouseleave', function () { atEdge = false; set(false); });
+    on(window, 'scroll', function () {
+      var d = scrollY - py; py = scrollY;
+      if (matchMedia('(hover: hover)').matches) { set(atEdge); return; }
+      if (d < -3) { set(true); clearTimeout(hide); hide = setTimeout(function () { set(false); }, 1800); } else if (d > 3) { clearTimeout(hide); set(false); }
+    }, { passive: true });
+    on(b, 'click', function () { scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); b.blur(); });
+  })();
   if ('IntersectionObserver' in window) {
     var links = $$('.nav__links a');
     var spy = new IntersectionObserver(function (es) {
